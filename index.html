@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="data:,">
+    <title>TuProfe20 Lab · Sólidos de revolución (Cilindro y Cono)</title>
+
+    <!-- Tailwind CSS, React 18, ReactDOM y Babel -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- KaTeX para fórmulas matemáticas nítidas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #0a0322;
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            color: #fff;
+        }
+        button {
+            user-select: none;
+            -webkit-user-select: none;
+            min-height: 44px;
+            min-width: 44px;
+        }
+        html {
+            font-size: clamp(14px, min(calc(5px + 0.83vw), calc(3px + 1.75vh)), 38px);
+        }
+
+        /* Fondo neón principal */
+        .app-bg {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255, 0, 170, 0.35), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.30), transparent 40%),
+                radial-gradient(circle at 70% 92%, rgba(198, 255, 0, 0.16), transparent 42%),
+                linear-gradient(135deg, #0a0322 0%, #1b0a52 45%, #33084f 100%);
+        }
+        .blob {
+            position: absolute;
+            width: 42vmax;
+            height: 42vmax;
+            border-radius: 9999px;
+            filter: blur(90px);
+            opacity: 0.24;
+            animation: blobMove 20s ease-in-out infinite;
+        }
+        @keyframes blobMove {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(6vw,-4vh) scale(1.1); }
+            66% { transform: translate(-5vw,5vh) scale(0.92); }
+        }
+
+        .neon-text {
+            background: linear-gradient(90deg, #00f0ff, #ff3df2, #ffe600);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .neon-text-big {
+            background: linear-gradient(90deg, #00f0ff 0%, #ff3df2 40%, #ff9a00 70%, #c6ff00 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shine 6s linear infinite;
+            filter: drop-shadow(0 0 18px rgba(255, 61, 242, 0.45));
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) rotate(0deg); }
+            100% { transform: translateY(-110vh) rotate(360deg); }
+        }
+        @keyframes slideInRight {
+            0% { opacity: 0; transform: translateX(14px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.6); }
+            70% { opacity: 1; transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes robotFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes robotThinkTilt {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(6deg) translateY(-3px); }
+        }
+        @keyframes robotJump {
+            0%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-14px); }
+        }
+        @keyframes robotTalkArmL {
+            0%, 100% { transform: rotate(45deg); }
+            50% { transform: rotate(95deg); }
+        }
+        @keyframes robotTalkArmR {
+            0%, 100% { transform: rotate(-45deg); }
+            50% { transform: rotate(-95deg); }
+        }
+        @keyframes confettiExplosion {
+            0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; }
+        }
+        @keyframes finalGlowNeon {
+            0%, 100% { box-shadow: 0 0 10px rgba(16,185,129,0.45); }
+            50% { box-shadow: 0 0 28px rgba(198,255,0,0.9); }
+        }
+        @keyframes neonPulse {
+            0%, 100% { filter: drop-shadow(0 0 3px rgba(255,61,242,0.6)); }
+            50% { filter: drop-shadow(0 0 11px rgba(255,61,242,1)); }
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .animate-floatUp { animation: floatUp linear infinite; }
+        .animate-slideInRight { animation: slideInRight 0.3s ease-out forwards; }
+        .animate-popIn { animation: popIn 0.45s cubic-bezier(.2,.9,.3,1.3) both; }
+        .animate-fadeUp { animation: fadeUp 0.35s ease-out both; }
+        .animate-robotFloat { animation: robotFloat 3s ease-in-out infinite; }
+        .animate-robotThinkTilt { animation: robotThinkTilt 2s ease-in-out infinite; }
+        .animate-robotJump { animation: robotJump 1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+        .animate-robotTalkArmL { animation: robotTalkArmL 0.6s ease-in-out infinite; }
+        .animate-robotTalkArmR { animation: robotTalkArmR 0.6s ease-in-out infinite 0.1s; }
+        .animate-confettiExplosion { animation: confettiExplosion 1.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .animate-finalGlowNeon { animation: finalGlowNeon 1.6s ease-in-out infinite; }
+        .animate-neonPulse { animation: neonPulse 1.4s ease-in-out infinite; }
+        .animate-shake { animation: shake 0.35s ease-in-out 2; }
+
+        .thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.45); border-radius: 9999px; }
+        .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(124,58,237,0.45) transparent; }
+
+        .safe-x { padding-left: max(0.6rem, env(safe-area-inset-left)); padding-right: max(0.6rem, env(safe-area-inset-right)); }
+        .safe-t { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+        .safe-b { padding-bottom: max(0.45rem, env(safe-area-inset-bottom)); }
+        .screen-min { min-height: 100vh; min-height: 100dvh; }
+
+        /* Selector superior de modos */
+        .ex-nav { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 0.45rem; }
+        @media (min-width: 640px) { .ex-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+        /* Disposición dividida adaptable */
+        .split { display: flex; flex-direction: column; }
+        .split-side { width: 100%; border-top: 3px solid #fff; }
+        .scene-h { height: auto; }
+        @media (min-width: 1024px), (orientation: landscape) and (min-width: 640px) {
+            .split { flex-direction: row; }
+            .split-main { flex: 1 1 0; min-width: 0; }
+            .split-side { width: 48%; max-width: none; flex-shrink: 0; border-top: 0; border-left: 3px solid #fff; }
+        }
+        @media (min-width: 1024px) and (min-height: 620px) {
+            .lab-shell { height: 100vh; height: 100dvh; }
+            .lab-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+            .stage { flex: 1 1 0; min-height: 0; }
+            .split { flex: 1 1 0; min-height: 0; }
+            .split-main, .split-side { min-height: 0; }
+            .scroll-y { overflow-y: auto; }
+            .scene-h { height: 100%; }
+        }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) {
+            .split { height: calc(100vh - 1rem); height: calc(100dvh - 1rem); }
+            .split-main, .split-side { min-height: 0; }
+            .scroll-y { overflow-y: auto; }
+            .scene-h { height: 100%; }
+            .hide-short { display: none !important; }
+        }
+
+        .viz-box { aspect-ratio: var(--ar); width: 100%; max-height: 68vh; }
+        @media (min-width: 1024px) and (min-height: 620px) { .viz-box { aspect-ratio: auto; flex: 1 1 0; min-height: 8rem; max-height: none; } }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) { .viz-box { aspect-ratio: auto; flex: 1 1 0; min-height: 9rem; max-height: none; } }
+        @media (max-width: 639px) {
+            .viz-box { max-height: 54dvh; }
+            .split-side { gap: 0.45rem; }
+        }
+
+        /* KaTeX */
+        .katex { font-weight: 800 !important; }
+        .katex-display { margin: 0 !important; padding: 0 !important; }
+        .m-step .katex { font-size: clamp(1.02rem, 1.25vw, 1.32rem) !important; color: #0f172a; }
+        .m-final .katex { font-size: clamp(1.08rem, 1.35vw, 1.45rem) !important; color: #065f46; }
+        .m-head .katex { font-size: 1.08em !important; color: #ffe600; }
+        .m-dark .katex { color: #0f172a; }
+        .m-white .katex { color: #ffffff; }
+        .m-inline .katex { font-size: 1.05em !important; }
+        .m-scene .katex { font-size: clamp(1rem, 1.18vw, 1.26rem) !important; color: #0f172a; }
+        .m-big .katex { font-size: clamp(1.2rem, 1.7vw, 1.85rem) !important; color: #0f172a; }
+        .tex-wrap { max-width: 100%; overflow-wrap: anywhere; line-height: 2.05; }
+        .tex-wrap .katex { white-space: normal; }
+
+        svg text { font-family: 'Nunito', sans-serif; font-weight: 900; paint-order: stroke; }
+        .geo-t { transition: opacity 0.35s ease, stroke-width 0.25s; }
+        .geo-in { animation: fadeUp 0.4s ease-out both; }
+        .glow-pulse { animation: neonPulse 1.4s ease-in-out infinite; }
+        .reto-input { min-height: 44px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .animate-floatUp, .blob, .animate-confettiExplosion { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, memo, useCallback } = React;
+        const R = String.raw;
+
+        // =========================================================================
+        // 1. ICONOS SVG INLINE
+        // =========================================================================
+        const Icon = ({ paths, className = "", size = 22, fill = "none", strokeWidth = "2.5" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: paths }} />
+        );
+        const VolumeX = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>' />;
+        const Volume2 = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' />;
+        const Rocket = (p) => <Icon {...p} paths='<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>' />;
+        const Home = (p) => <Icon {...p} paths='<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' />;
+        const ChevronLeft = (p) => <Icon {...p} paths='<polyline points="15 18 9 12 15 6"/>' />;
+        const ChevronRight = (p) => <Icon {...p} paths='<polyline points="9 18 15 12 9 6"/>' />;
+
+        // =========================================================================
+        // 2. CONTROLADOR DE AUDIO (WEB AUDIO API)
+        // =========================================================================
+        const AudioController = {
+            ctx: null, muted: false, bgmNode: null,
+            init() {
+                if (this.ctx) return;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) this.ctx = new AC();
+            },
+            startBGM() {
+                if (!this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                if (this.bgmNode) return;
+                const mainGain = this.ctx.createGain();
+                mainGain.gain.value = this.muted ? 0 : 0.04;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 720;
+                filter.connect(mainGain);
+                mainGain.connect(this.ctx.destination);
+                this.bgmNode = { mainGain, filter, interval: null };
+                const chords = [[55, 60, 64, 71], [52, 57, 64, 71], [53, 57, 60, 64], [50, 55, 59, 64]];
+                let chordIndex = 0;
+                const playChord = () => {
+                    if (!this.ctx || this.ctx.state !== 'running') return;
+                    const chord = chords[chordIndex % chords.length];
+                    chordIndex++;
+                    chord.forEach((midi, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                        const now = this.ctx.currentTime;
+                        const delay = i * 0.2;
+                        gain.gain.setValueAtTime(0, now + delay);
+                        gain.gain.linearRampToValueAtTime(0.13, now + delay + 2);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 7.5);
+                        osc.connect(gain);
+                        gain.connect(filter);
+                        osc.start(now + delay);
+                        osc.stop(now + delay + 7.5);
+                    });
+                };
+                playChord();
+                this.bgmNode.interval = setInterval(playChord, 6000);
+            },
+            play(type) {
+                if (this.muted || !this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                const now = this.ctx.currentTime;
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(840, now + 0.1);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now); osc.stop(now + 0.1);
+                } else if (type === 'pop-reverse') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(620, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now); osc.stop(now + 0.12);
+                } else if (type === 'success') {
+                    osc.disconnect();
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.value = freq;
+                        o.connect(g);
+                        g.connect(this.ctx.destination);
+                        const t0 = now + i * 0.07;
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(0.17, t0 + 0.04);
+                        g.gain.linearRampToValueAtTime(0, t0 + 0.35);
+                        o.start(t0); o.stop(t0 + 0.35);
+                    });
+                } else if (type === 'swoosh') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(290, now);
+                    osc.frequency.exponentialRampToValueAtTime(80, now + 0.18);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                    osc.start(now); osc.stop(now + 0.18);
+                }
+            },
+            toggleMute() {
+                this.muted = !this.muted;
+                if (this.bgmNode && this.ctx) {
+                    this.bgmNode.mainGain.gain.setTargetAtTime(this.muted ? 0 : 0.04, this.ctx.currentTime, 0.1);
+                }
+                return this.muted;
+            }
+        };
+        const sfx = (t) => { AudioController.init(); AudioController.play(t); };
+
+        // =========================================================================
+        // 3. KATEX Y TEXTO ENRIQUECIDO ($...$ y **...**)
+        // =========================================================================
+        const KT_OPTS = { throwOnError: false, strict: false, trust: true };
+        const Tex = memo(({ tex, className = '', block = false, wrap = true }) => {
+            const ref = useRef(null);
+            useEffect(() => {
+                if (!ref.current || !window.katex) return;
+                try {
+                    window.katex.render((block ? '\\displaystyle ' : '') + tex, ref.current, { ...KT_OPTS, displayMode: false });
+                } catch {
+                    ref.current.textContent = tex;
+                }
+            }, [tex, block]);
+            return <span ref={ref} className={`${block ? 'block' : 'inline'} ${wrap && block ? 'tex-wrap' : ''} ${className}`} />;
+        });
+
+        const Tx = ({ text, hl = 'text-[#ff2e93]', mathClass = 'm-inline' }) => (
+            <>
+                {String(text).split('$').map((seg, i) => i % 2
+                    ? <span key={i} className={mathClass}><Tex tex={seg} /></span>
+                    : seg.split('**').map((p, j) => j % 2
+                        ? <strong key={i + '-' + j} className={`font-black ${hl}`}>{p}</strong>
+                        : <span key={i + '-' + j}>{p}</span>
+                    )
+                )}
+            </>
+        );
+
+        const NB = '\u00A0';
+        const fmt = (x, dec = 0) => {
+            const s = Number(x).toFixed(dec);
+            let [ent, frac] = s.split('.');
+            const neg = ent.startsWith('-');
+            if (neg) ent = ent.slice(1);
+            if (ent.length > 3) ent = ent.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+            return (neg ? '-' : '') + ent + (frac ? ',' + frac : '');
+        };
+
+        // =========================================================================
+        // 4. ROBOT ASISTENTE Y CONFETI
+        // =========================================================================
+        const RobotAssistant = ({ step, maxSteps, isHighlighting }) => {
+            const isFinalStep = step >= maxSteps;
+            const isThinking = step === maxSteps - 1 && maxSteps > 1;
+            const containerAnim = isFinalStep ? 'animate-robotJump' : (isThinking ? 'animate-robotThinkTilt' : 'animate-robotFloat');
+            const armL = isFinalStep ? 'rotate-[150deg] animate-pulse' : ((step > 0 || isHighlighting) ? 'animate-robotTalkArmL' : 'rotate-45');
+            const armR = isFinalStep ? '-rotate-[150deg] animate-pulse' : ((step > 0 || isHighlighting) ? 'animate-robotTalkArmR' : '-rotate-45');
+
+            return (
+                <div className={`relative flex flex-col items-center drop-shadow-xl select-none ${containerAnim}`} aria-hidden="true">
+                    <div className="relative z-0 flex flex-col items-center translate-y-1">
+                        <div className={`w-2.5 h-2.5 rounded-full shadow-[0_0_10px_currentColor] z-10 transition-colors duration-300 ${isFinalStep ? 'text-emerald-400 bg-emerald-400' : 'text-yellow-400 bg-yellow-400 animate-pulse'}`} />
+                        <div className="w-1.5 h-3 bg-slate-300" />
+                    </div>
+                    <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-white to-slate-200 rounded-xl border-[2.5px] border-indigo-400 shadow-xl flex flex-col items-center justify-center p-1">
+                        <div className="w-full h-full bg-slate-900 rounded-lg flex flex-col items-center justify-center p-1 shadow-inner border-[1.5px] border-indigo-500">
+                            {isFinalStep ? (
+                                <div className="w-full flex justify-between px-1">
+                                    <div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5" />
+                                    <div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5" />
+                                </div>
+                            ) : isHighlighting ? (
+                                <div className="w-full flex justify-between px-1">
+                                    <div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping" />
+                                    <div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping" />
+                                </div>
+                            ) : step === 0 ? (
+                                <div className="w-full flex justify-between px-1.5">
+                                    <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" />
+                                    <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" />
+                                </div>
+                            ) : (
+                                <div className="w-full flex justify-between px-1">
+                                    <div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce" />
+                                    <div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce" />
+                                </div>
+                            )}
+                            <div className={`mt-1 ${isFinalStep ? 'w-4 h-2.5 bg-rose-400 rounded-b-full' : (step === 0 && !isHighlighting ? 'w-3 h-1 bg-cyan-300 rounded-full' : 'w-2.5 h-2.5 bg-rose-400 rounded-full animate-ping')}`} />
+                        </div>
+                    </div>
+                    <div className={`absolute top-1/2 -left-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${armL}`} />
+                    <div className={`absolute top-1/2 -right-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${armR}`} />
+                </div>
+            );
+        };
+
+        const RobotSays = ({ text, step = 0, maxSteps = 1, highlight = false, className = '' }) => (
+            <div className={`flex items-end gap-2.5 ${className}`}>
+                <div className="shrink-0 pt-2 pl-1">
+                    <RobotAssistant step={step} maxSteps={maxSteps} isHighlighting={highlight} />
+                </div>
+                <div key={text} className="relative flex-1 min-w-0 animate-slideInRight bg-white text-slate-800 rounded-2xl rounded-bl-sm px-3 sm:px-4 py-2 font-bold text-sm sm:text-base leading-snug border-[3px] border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.45)] m-dark">
+                    <Tx text={text} />
+                </div>
+            </div>
+        );
+
+        const Confetti = memo(() => {
+            const colors = ['#ffe600', '#00f0ff', '#ff3df2', '#c6ff00', '#b14bff', '#ff8a00'];
+            const pieces = Array.from({ length: 105 }).map((_, i) => ({
+                id: i,
+                color: colors[i % colors.length],
+                left: `${50 + (Math.random() * 20 - 10)}%`,
+                tx: `${(Math.random() - 0.5) * 1100}px`,
+                ty: `${(Math.random() - 1) * 850}px`,
+                rot: `${Math.random() * 720}deg`,
+                delay: `${Math.random() * 0.2}s`
+            }));
+            return (
+                <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
+                    {pieces.map(p => (
+                        <div
+                            key={p.id}
+                            className={`absolute w-4 h-4 animate-confettiExplosion ${p.id % 2 ? 'rounded-full' : 'rounded-sm'}`}
+                            style={{
+                                backgroundColor: p.color,
+                                boxShadow: `0 0 8px ${p.color}`,
+                                '--tx': p.tx, '--ty': p.ty, '--rot': p.rot,
+                                animationDelay: p.delay, left: p.left, top: '55%'
+                            }}
+                        />
+                    ))}
+                </div>
+            );
+        });
+
+        const useConfetti = () => {
+            const [n, setN] = useState(0);
+            const fire = useCallback(() => setN(x => x + 1), []);
+            useEffect(() => {
+                if (!n) return;
+                const t = setTimeout(() => setN(0), 2200);
+                return () => clearTimeout(t);
+            }, [n]);
+            return [n ? <Confetti key={n} /> : null, fire];
+        };
+
+        const FloatingBackground = memo(() => {
+            const symbols = ['V = \\pi r^2 h', 'V = \\tfrac{1}{3}\\pi r^2 h', 'r = \\sqrt{144}', '2880\\pi', '75\\pi', 'h = 20', 'r = 5', 'h = 9', '\\pi', 'V'];
+            const colors = ['#00f0ff', '#ff3df2', '#c6ff00', '#ffe600', '#ff8a00', '#b14bff'];
+            const els = Array.from({ length: 18 }).map((_, i) => ({
+                id: i,
+                symbol: symbols[i % symbols.length],
+                color: colors[i % colors.length],
+                left: `${(i * 5.6 + 2) % 95}%`,
+                dur: `${15 + (i % 6) * 2.5}s`,
+                delay: `-${(i * 1.9) % 20}s`,
+                size: `${1.05 + (i % 4) * 0.42}rem`,
+                op: 0.14 + (i % 3) * 0.05
+            }));
+            return (
+                <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+                    <div className="blob" style={{ background: '#ff00aa', top: '-10%', left: '-8%' }} />
+                    <div className="blob" style={{ background: '#00e5ff', top: '30%', right: '-12%', animationDelay: '-6s' }} />
+                    <div className="blob" style={{ background: '#7c3aed', bottom: '-15%', left: '25%', animationDelay: '-12s' }} />
+                    {els.map(el => (
+                        <div
+                            key={el.id}
+                            className="absolute font-black animate-floatUp m-white"
+                            style={{
+                                left: el.left, bottom: '-15%', fontSize: el.size, opacity: el.op,
+                                color: el.color, textShadow: `0 0 12px ${el.color}`,
+                                animationDuration: el.dur, animationDelay: el.delay
+                            }}
+                        >
+                            <Tex tex={`\\color{${el.color}}{${el.symbol}}`} />
+                        </div>
+                    ))}
+                </div>
+            );
+        });
+
+        const BigBtn = ({ onClick, children, kind = 'hot', className = '', disabled = false, title, small = false }) => {
+            const variants = {
+                hot: 'bg-gradient-to-r from-[#ff2e93] to-[#ff9a00] border-[#b4235f] text-white',
+                cool: 'bg-gradient-to-r from-[#00c2ff] to-[#7c3aed] border-[#4c1d95] text-white',
+                lime: 'bg-[#c6ff00] border-[#7a9c00] text-[#0a0322]',
+                ok: 'bg-gradient-to-r from-[#10b981] to-[#047857] border-[#065f46] text-white',
+                violet: 'bg-[#c4b5fd] border-[#7c3aed] text-[#2e1065]',
+                light: 'bg-white border-slate-300 text-slate-800'
+            };
+            return (
+                <button
+                    type="button"
+                    onClick={onClick}
+                    disabled={disabled}
+                    title={title}
+                    className={`min-h-[44px] ${small ? 'px-3 text-xs sm:text-sm' : 'px-4 text-sm sm:text-base'} py-1.5 rounded-2xl font-black border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1.5 ${variants[kind] || variants.hot} ${className}`}
+                >
+                    {children}
+                </button>
+            );
+        };
+
+        const Stat = ({ label, value, color = '#7c3aed', className = '' }) => (
+            <div className={`rounded-xl px-2.5 py-1 bg-white border-2 text-center leading-tight ${className}`} style={{ borderColor: color }}>
+                <div className="text-[10px] sm:text-xs font-black uppercase tracking-wider" style={{ color }}>{label}</div>
+                <div className="text-sm sm:text-base font-black text-slate-900 m-dark">{value}</div>
+            </div>
+        );
+
+        const StepCard = ({ s, index, isCurrent }) => (
+            <div
+                data-step={index}
+                className={`rounded-2xl px-3 py-2 border-2 transition-all ${
+                    s.final && isCurrent
+                        ? 'bg-gradient-to-br from-[#ecfdf5] to-[#d1fae5] border-[#10b981] animate-finalGlowNeon'
+                        : isCurrent
+                            ? 'bg-white border-[#ff2e93] shadow-[0_0_14px_rgba(255,46,147,0.3)] animate-fadeUp'
+                            : 'bg-white/95 border-white'
+                }`}
+            >
+                <div className={`flex items-center gap-2 text-xs font-black uppercase tracking-wider ${s.final && isCurrent ? 'text-emerald-700' : 'text-[#c026d3]'}`}>
+                    <span className={`inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded-lg text-white ${s.final && isCurrent ? 'bg-emerald-600' : 'bg-[#ff2e93]'}`}>
+                        {s.final ? '★' : index + 1}
+                    </span>
+                    {s.t}
+                </div>
+                <div className={`mt-1 flex flex-col gap-1 ${s.final ? 'm-final' : 'm-step'}`}>
+                    {s.tex.map((t, j) => (
+                        <Tex key={j} block tex={s.final && j === s.tex.length - 1 ? R`\boxed{${t}}` : t} />
+                    ))}
+                </div>
+            </div>
+        );
+
+        // =========================================================================
+        // 5. PIZARRA DIGITAL SUPERPUESTA (LÁPIZ, RESALTADOR TEMPORAL, BORRADOR, DESHACER, LIMPIAR)
+        // =========================================================================
+        const PEN_COLORS = [
+            { name: 'Rojo', hex: '#ef4444' },
+            { name: 'Azul', hex: '#2563eb' },
+            { name: 'Verde', hex: '#16a34a' },
+            { name: 'Negro', hex: '#0f172a' },
+            { name: 'Magenta', hex: '#ff2e93' },
+            { name: 'Amarillo', hex: '#facc15' }
+        ];
+        const useWhiteboard = (isActive = true, onDrawStart = null) => {
+            const canvasRef = useRef(null);
+            const highlightRef = useRef(null);
+            const highlightStrokes = useRef([]);
+            const highlightFrame = useRef(null);
+            const [tool, setTool] = useState('use');
+            const [color, setColor] = useState('#ef4444');
+            const [penWidth, setPenWidth] = useState(6);
+            const [highlightWidth, setHighlightWidth] = useState(26);
+            const pts = useRef([]);
+            const snap = useRef(null);
+            const pid = useRef(null);
+            const hist = useRef([]);
+            const shiftLine = useRef(false);
+            const drawing = tool !== 'use';
+
+            useEffect(() => {
+                if (!isActive) return;
+                const cv = canvasRef.current;
+                if (!cv) return;
+                let raf = null;
+                const fit = () => {
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(() => {
+                        const w = Math.floor(cv.clientWidth), h = Math.floor(cv.clientHeight);
+                        if (w <= 0 || h <= 0) return;
+                        let copy = null;
+                        if (cv.width > 0 && cv.height > 0 && (cv.width !== w || cv.height !== h)) {
+                            copy = document.createElement('canvas');
+                            copy.width = cv.width; copy.height = cv.height;
+                            copy.getContext('2d').drawImage(cv, 0, 0);
+                        }
+                        if (cv.width !== w || cv.height !== h) {
+                            cv.width = w; cv.height = h;
+                        }
+                        const hl = highlightRef.current;
+                        if (hl && (hl.width !== w || hl.height !== h)) {
+                            hl.width = w; hl.height = h;
+                            highlightStrokes.current = [];
+                        }
+                        if (copy) cv.getContext('2d').drawImage(copy, 0, 0, copy.width, copy.height, 0, 0, w, h);
+                    });
+                };
+                const ro = new ResizeObserver(fit);
+                ro.observe(cv);
+                fit();
+                const retryTimer = setTimeout(fit, 120);
+                return () => {
+                    clearTimeout(retryTimer);
+                    if (raf) cancelAnimationFrame(raf);
+                    ro.disconnect();
+                };
+            }, [isActive]);
+
+            const straightPoints = (raw) => {
+                if (raw.length < 2) return raw;
+                const a = raw[0], b = raw[raw.length - 1];
+                const dx = b.x - a.x, dy = b.y - a.y;
+                const distance = Math.hypot(dx, dy);
+                const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+                return [a, { x: a.x + distance * Math.cos(angle), y: a.y + distance * Math.sin(angle) }];
+            };
+
+            // El resaltador dura exactamente 5000 ms (5 segundos) y luego se desvanece por completo.
+            const HIGHLIGHT_DURATION_MS = 5000;
+            const FADE_WINDOW_MS = 750;
+
+            const drawHighlights = () => {
+                const cv = highlightRef.current;
+                if (!cv) return;
+                const ctx = cv.getContext('2d');
+                const now = performance.now();
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                highlightStrokes.current = highlightStrokes.current.filter(
+                    s => s.endedAt === null || (now - s.endedAt) < HIGHLIGHT_DURATION_MS
+                );
+                highlightStrokes.current.forEach(s => {
+                    const elapsed = s.endedAt === null ? 0 : now - s.endedAt;
+                    const remainingFade = HIGHLIGHT_DURATION_MS - elapsed;
+                    const fade = s.endedAt === null
+                        ? 1
+                        : Math.min(1, Math.max(0, remainingFade / FADE_WINDOW_MS));
+                    const p = s.endedAt === null && s.straight ? straightPoints(s.points) : s.points;
+                    if (!p.length) return;
+                    ctx.save();
+                    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                    ctx.globalAlpha = 0.48 * fade;
+                    ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineWidth = s.width;
+                    ctx.beginPath();
+                    if (p.length === 1) {
+                        ctx.arc(p[0].x, p[0].y, s.width / 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.moveTo(p[0].x, p[0].y);
+                        for (let i = 1; i < p.length - 1; i++) {
+                            ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                        }
+                        ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+                highlightFrame.current = highlightStrokes.current.length ? requestAnimationFrame(drawHighlights) : null;
+            };
+
+            const startHighlightAnimation = () => {
+                if (highlightFrame.current === null) highlightFrame.current = requestAnimationFrame(drawHighlights);
+            };
+            useEffect(() => () => { if (highlightFrame.current !== null) cancelAnimationFrame(highlightFrame.current); }, []);
+
+            const render = () => {
+                if (tool === 'hl') { startHighlightAnimation(); return; }
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                const p = shiftLine.current ? straightPoints(pts.current) : pts.current;
+                ctx.putImageData(snap.current, 0, 0);
+                ctx.save();
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                if (tool === 'eraser') {
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.fillStyle = 'rgba(0,0,0,1)';
+                    ctx.lineWidth = 34;
+                } else {
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.strokeStyle = color; ctx.fillStyle = color;
+                    ctx.lineWidth = penWidth;
+                }
+                ctx.beginPath();
+                if (p.length === 1) {
+                    ctx.arc(p[0].x, p[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.moveTo(p[0].x, p[0].y);
+                    for (let i = 1; i < p.length - 1; i++) {
+                        ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                    }
+                    ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            };
+
+            const pos = (e) => {
+                const r = canvasRef.current.getBoundingClientRect();
+                return { x: e.clientX - r.left, y: e.clientY - r.top };
+            };
+
+            const ensureCanvasSize = (cv, hl) => {
+                if (!cv) return;
+                const w = Math.max(1, Math.floor(cv.clientWidth || cv.parentElement?.clientWidth || 0));
+                const h = Math.max(1, Math.floor(cv.clientHeight || cv.parentElement?.clientHeight || 0));
+                if (w > 1 && h > 1 && (cv.width !== w || cv.height !== h)) {
+                    const tmp = document.createElement('canvas');
+                    tmp.width = cv.width; tmp.height = cv.height;
+                    if (cv.width > 0 && cv.height > 0) tmp.getContext('2d').drawImage(cv, 0, 0);
+                    cv.width = w; cv.height = h;
+                    if (tmp.width > 0 && tmp.height > 0) cv.getContext('2d').drawImage(tmp, 0, 0, tmp.width, tmp.height, 0, 0, w, h);
+                }
+                if (hl && w > 1 && h > 1 && (hl.width !== w || hl.height !== h)) {
+                    hl.width = w; hl.height = h;
+                }
+            };
+
+            const down = (e) => {
+                if (!drawing || pid.current !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                if (onDrawStart) onDrawStart();
+                const cv = canvasRef.current, hl = highlightRef.current;
+                if (!cv) return;
+                ensureCanvasSize(cv, hl);
+                const ctx = cv.getContext('2d');
+                if (cv.width <= 0 || cv.height <= 0) return;
+                const img = tool === 'hl' ? null : ctx.getImageData(0, 0, cv.width, cv.height);
+                if (img) {
+                    hist.current.push(img);
+                    if (hist.current.length > 25) hist.current.shift();
+                }
+                snap.current = img;
+                pts.current = [pos(e)];
+                pid.current = e.pointerId;
+                shiftLine.current = (tool === 'pen' || tool === 'hl') && e.shiftKey;
+                if (tool === 'hl') {
+                    highlightStrokes.current.push({
+                        points: pts.current,
+                        color: color === '#0f172a' ? '#facc15' : color,
+                        width: highlightWidth,
+                        straight: shiftLine.current,
+                        endedAt: null
+                    });
+                }
+                try { cv.setPointerCapture(e.pointerId); } catch {}
+                render();
+            };
+
+            const move = (e) => {
+                if (pid.current !== e.pointerId) return;
+                const evs = e.nativeEvent?.getCoalescedEvents?.() || [];
+                (evs.length ? evs : [e]).forEach(s => pts.current.push(pos(s)));
+                shiftLine.current = (tool === 'pen' || tool === 'hl') && e.shiftKey;
+                if (tool === 'hl') {
+                    const active = highlightStrokes.current[highlightStrokes.current.length - 1];
+                    if (active && active.endedAt === null) active.straight = shiftLine.current;
+                }
+                render();
+            };
+
+            const up = (e) => {
+                if (pid.current === null) return;
+                const cv = canvasRef.current;
+                if (cv && cv.hasPointerCapture(pid.current)) cv.releasePointerCapture(pid.current);
+                if (tool === 'pen') {
+                    shiftLine.current = e.shiftKey;
+                    render();
+                }
+                if (tool === 'hl') {
+                    const current = highlightStrokes.current[highlightStrokes.current.length - 1];
+                    if (current && current.endedAt === null) {
+                        current.straight = (e.type === 'pointercancel' || e.type === 'lostpointercapture') ? shiftLine.current : e.shiftKey;
+                        if (current.straight) current.points = straightPoints(current.points);
+                        current.straight = false;
+                        current.endedAt = performance.now();
+                    }
+                    startHighlightAnimation();
+                }
+                pid.current = null;
+                shiftLine.current = false;
+            };
+
+            useEffect(() => {
+                if (tool !== 'pen' && tool !== 'hl') return;
+                const onShift = (e) => {
+                    if (e.key !== 'Shift' || pid.current === null) return;
+                    shiftLine.current = e.type === 'keydown';
+                    if (tool === 'hl') {
+                        const active = highlightStrokes.current[highlightStrokes.current.length - 1];
+                        if (active && active.endedAt === null) active.straight = shiftLine.current;
+                    }
+                    render();
+                };
+                window.addEventListener('keydown', onShift);
+                window.addEventListener('keyup', onShift);
+                return () => {
+                    window.removeEventListener('keydown', onShift);
+                    window.removeEventListener('keyup', onShift);
+                };
+            }, [tool, color, penWidth, highlightWidth]);
+
+            const clear = () => {
+                sfx('swoosh');
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                hist.current.push(ctx.getImageData(0, 0, cv.width, cv.height));
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                highlightStrokes.current = [];
+                if (highlightRef.current) {
+                    highlightRef.current.getContext('2d').clearRect(0, 0, highlightRef.current.width, highlightRef.current.height);
+                }
+            };
+
+            const undo = () => {
+                const cv = canvasRef.current;
+                if (!hist.current.length) return;
+                sfx('pop-reverse');
+                cv.getContext('2d').putImageData(hist.current.pop(), 0, 0);
+            };
+
+            useEffect(() => {
+                const k = (e) => {
+                    if (e.key === 'Escape') setTool('use');
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo();
+                };
+                window.addEventListener('keydown', k);
+                return () => window.removeEventListener('keydown', k);
+            }, []);
+
+            const pick = (t) => {
+                sfx('pop');
+                setTool(cur => {
+                    const nextTool = (cur === t && t !== 'use') ? 'use' : t;
+                    if (nextTool === 'pen' || nextTool === 'hl') {
+                        const cv = canvasRef.current, hl = highlightRef.current;
+                        if (cv) ensureCanvasSize(cv, hl);
+                        if (onDrawStart) onDrawStart();
+                    }
+                    return nextTool;
+                });
+            };
+
+            const tb = (on, extra = '') => `min-h-[44px] px-2.5 rounded-xl font-black text-xs sm:text-sm border-2 border-b-4 active:border-b-2 transition-all flex items-center gap-1 ${on ? extra : 'bg-white text-slate-700 border-slate-300'}`;
+
+            const toolbar = (
+                <div className="flex flex-wrap items-center gap-1.5 bg-white/95 p-1.5 rounded-2xl shadow-md border border-white" role="toolbar" aria-label="Pizarra digital">
+                    <button onClick={() => pick('use')} aria-pressed={tool === 'use'} title="Usar la simulación (Esc)" className={tb(tool === 'use', 'bg-cyan-500 text-white border-cyan-700')}>👆 <span>Usar</span></button>
+                    <button onClick={() => pick('pen')} aria-pressed={tool === 'pen'} title="Lápiz (mantén Shift para recta)" className={tb(tool === 'pen', 'bg-indigo-500 text-white border-indigo-700')}>✏️ <span className="hidden min-[460px]:inline">Lápiz</span></button>
+                    <button onClick={() => pick('hl')} aria-pressed={tool === 'hl'} title="Resaltador que desaparece en 5 segundos" className={tb(tool === 'hl', 'bg-yellow-300 text-slate-900 border-yellow-500')}>🖍️ <span className="hidden min-[460px]:inline">Resaltador (5s)</span></button>
+                    <button onClick={() => pick('eraser')} aria-pressed={tool === 'eraser'} title="Borrador" className={tb(tool === 'eraser', 'bg-pink-400 text-white border-pink-600')}>🧽 <span className="hidden min-[460px]:inline">Borrador</span></button>
+                    <button onClick={undo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer" className={tb(false)}>↩️</button>
+                    <button onClick={clear} title="Limpiar pizarra" className={tb(false) + ' !text-rose-600 !border-rose-300'}>🗑️ <span className="hidden min-[460px]:inline">Limpiar</span></button>
+                    {(tool === 'pen' || tool === 'hl') && (
+                        <>
+                            <div className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 rounded-xl border border-slate-300 text-slate-800">
+                                <label htmlFor="wb-width" className="text-xs font-black whitespace-nowrap">Grosor</label>
+                                <input
+                                    id="wb-width"
+                                    type="range"
+                                    min={tool === 'pen' ? 2 : 12}
+                                    max={tool === 'pen' ? 22 : 56}
+                                    step="1"
+                                    value={tool === 'pen' ? penWidth : highlightWidth}
+                                    onChange={e => tool === 'pen' ? setPenWidth(Number(e.target.value)) : setHighlightWidth(Number(e.target.value))}
+                                    className="w-20 accent-indigo-600"
+                                />
+                                <span className="text-xs font-black tabular-nums">{tool === 'pen' ? penWidth : highlightWidth}px</span>
+                            </div>
+                            <div className="flex items-center gap-1 pl-0.5">
+                                {PEN_COLORS.map(c => (
+                                    <button
+                                        key={c.hex}
+                                        onClick={() => { sfx('pop'); setColor(c.hex); }}
+                                        title={c.name}
+                                        aria-label={`Color ${c.name}`}
+                                        className={`!min-w-[44px] w-11 h-11 rounded-full border-[3px] transition-transform ${color === c.hex ? 'border-white outline outline-[3px] outline-slate-800 scale-105' : 'border-black/15'}`}
+                                        style={{ background: c.hex }}
+                                    />
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+
+            const canvas = (
+                <>
+                    <canvas ref={highlightRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 90, pointerEvents: 'none' }} />
+                    <canvas
+                        ref={canvasRef}
+                        aria-hidden="true"
+                        style={{
+                            position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 95,
+                            pointerEvents: drawing ? 'auto' : 'none',
+                            touchAction: drawing ? 'none' : 'auto',
+                            cursor: drawing ? (tool === 'eraser' ? 'cell' : 'crosshair') : 'default'
+                        }}
+                        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}
+                    />
+                </>
+            );
+
+            return { toolbar, canvas, drawing };
+        };
+
+        // =========================================================================
+        // 7. EJERCICIO 1 (CILINDRO), EJERCICIO 3 (CONO) Y LABORATORIO LIBRE
+        // =========================================================================
+        const MODES = [
+            {
+                id: 'cilindro',
+                tab: 'Ejercicio 1 · Cilindro',
+                coverTitle: 'PORTADA EJERCICIO 1 · CILINDRO DE REVOLUCIÓN',
+                bannerTitle: 'TUPROFE20 LAB · EJERCICIO 1 · CILINDRO DE REVOLUCIÓN',
+                badge: '🛢️ Ejercicio 1 · Nivel Básico',
+                tag: 'Cilindro de revolución',
+                color: '#00c8ff',
+                stmt: R`Halla el radio de la base de un cilindro de revolución, si su volumen es $2880\pi\text{ cm}^3$ y su altura mide $20\text{ cm}$.`,
+                sayInit: R`¡Hola! En el **Ejercicio 1**, conocemos $V = 2880\pi\text{ cm}^3$ y $h = 20\text{ cm}$. ¡Despejemos el **radio $r$** y abre el candado en el gráfico del cilindro!`,
+                sayDone: R`¡Excelente! Simplificando $\pi$ y dividiendo entre $20$, obtenemos $r^2 = 144$, por lo tanto **$r = 12\text{ cm}$**. 🎉`,
+                steps: [
+                    {
+                        t: 'Paso 1 · Datos y fórmula',
+                        tex: [
+                            R`V = \pi \cdot r^2 \cdot h`,
+                            R`\text{Datos: } V = 2880\pi\text{ cm}^3,\quad h = 20\text{ cm}`
+                        ],
+                        say: R`El volumen de un cilindro recto es **el área de su base ($\pi r^2$) por su altura ($h$)**.`
+                    },
+                    {
+                        t: 'Paso 2 · Reemplazamos valores',
+                        tex: [
+                            R`2880\pi = \pi \cdot r^2 \cdot 20`
+                        ],
+                        say: R`Sustituimos $V = 2880\pi$ y $h = 20$ en la fórmula general.`
+                    },
+                    {
+                        t: 'Paso 3 · Simplificamos π y dividimos entre 20',
+                        tex: [
+                            R`2880 = 20\,r^2 \implies r^2 = \dfrac{2880}{20} = 144`
+                        ],
+                        say: R`Cancelamos $\pi$ en ambos lados y dividimos $2880 \div 20 = 144$.`
+                    },
+                    {
+                        t: 'Paso 4 · Respuesta',
+                        final: true,
+                        tex: [
+                            R`r = \sqrt{144} = 12\text{ cm}`
+                        ],
+                        say: R`¡Listo! La raíz cuadrada positiva de $144$ es **$r = 12\text{ cm}$**. 🎉`
+                    }
+                ]
+            },
+            {
+                id: 'cono',
+                tab: 'Ejercicio 3 · Cono',
+                coverTitle: 'PORTADA EJERCICIO 3 · CONO DE REVOLUCIÓN',
+                bannerTitle: 'TUPROFE20 LAB · EJERCICIO 3 · CONO DE REVOLUCIÓN',
+                badge: '🔺 Ejercicio 3 · Nivel Básico',
+                tag: 'Cono de revolución',
+                color: '#ff3df2',
+                stmt: R`Calcula el volumen de un cono de revolución, si el radio de su base mide $5\text{ cm}$ y su altura mide $9\text{ cm}$.`,
+                sayInit: R`¡Genial! En el **Ejercicio 3**, tenemos un cono de radio $r = 5\text{ cm}$ y altura $h = 9\text{ cm}$. ¡Resuelve el minijuego con candado usando el gráfico del cilindro!`,
+                sayDone: R`¡Muy bien! Calculamos $r^2 \cdot h = 25 \cdot 9 = 225$, y al dividir entre $3$ obtenemos **$V = 75\pi\text{ cm}^3 \approx 235{,}62\text{ cm}^3$**. 🎉`,
+                steps: [
+                    {
+                        t: 'Paso 1 · Datos y fórmula',
+                        tex: [
+                            R`V = \dfrac{1}{3}\cdot \pi \cdot r^2 \cdot h`,
+                            R`\text{Datos: } r = 5\text{ cm},\quad h = 9\text{ cm}`
+                        ],
+                        say: R`El volumen del cono de revolución equivale a **un tercio** del producto $\pi r^2 h$.`
+                    },
+                    {
+                        t: 'Paso 2 · Área de la base y producto',
+                        tex: [
+                            R`r^2 \cdot h = 5^2 \cdot 9 = 25 \cdot 9 = 225`
+                        ],
+                        say: R`Primero elevamos el radio al cuadrado ($5^2 = 25$) y multiplicamos por la altura ($25 \times 9 = 225$).`
+                    },
+                    {
+                        t: 'Paso 3 · Dividimos entre 3',
+                        tex: [
+                            R`V = \dfrac{225\pi}{3} = 75\pi\text{ cm}^3`
+                        ],
+                        say: R`Dividimos $225$ entre $3$: ¡cabe exactamente $75$ veces! Así que $V = 75\pi\text{ cm}^3$.`
+                    },
+                    {
+                        t: 'Paso 4 · Respuesta',
+                        final: true,
+                        tex: [
+                            R`V = 75\pi\text{ cm}^3 \approx 235{,}62\text{ cm}^3`
+                        ],
+                        say: R`¡Excelente! El volumen exacto es $75\pi\text{ cm}^3$ y su valor decimal aproximado es **$235{,}62\text{ cm}^3$**. 🎉`
+                    }
+                ]
+            },
+            {
+                id: 'desafio',
+                tab: 'Laboratorio · Práctica libre',
+                coverTitle: 'PORTADA LABORATORIO · PRÁCTICA Y RETO FINAL',
+                bannerTitle: 'TUPROFE20 LAB · LABORATORIO Y RETO FINAL',
+                badge: '🧪 Modo Práctica y Desafío',
+                tag: 'Explorador libre de sólidos',
+                color: '#c6ff00',
+                stmt: R`Explora en tiempo real cómo cambian el cilindro ($V = \pi r^2 h$) y el cono ($V = \tfrac{1}{3}\pi r^2 h$) al ajustar $r$ y $h$, o abre el candado del minijuego directamente en el gráfico del cilindro.`,
+                sayInit: R`¡Bienvenido al **Laboratorio libre**! Ajusta $r$ y $h$ en el gráfico del cilindro para abrir el candado del minijuego y ganar puntos.`,
+                sayDone: R`¡Desafío completado con éxito! Sigue experimentando con distintos radios y alturas. 🚀`,
+                steps: [
+                    {
+                        t: 'Paso 1 · Relación entre cilindro y cono',
+                        tex: [
+                            R`V_{\text{cilindro}} = \pi r^2 h,\qquad V_{\text{cono}} = \dfrac{1}{3}\pi r^2 h`
+                        ],
+                        say: R`Con el mismo radio $r$ y la misma altura $h$, el cono ocupa **siempre la tercera parte** del cilindro.`
+                    },
+                    {
+                        t: 'Paso 2 · Efecto de duplicar el radio',
+                        tex: [
+                            R`r \to 2r \implies r^2 \to 4r^2 \quad (\text{el volumen se cuadruplica})`
+                        ],
+                        say: R`Como el radio está **al cuadrado**, duplicar $r$ multiplica el volumen por **$4$** (no por $2$).`
+                    },
+                    {
+                        t: 'Paso 3 · Efecto lineal de la altura',
+                        tex: [
+                            R`h \to kh \implies V \to kV \quad (\text{proporcionalidad directa})`
+                        ],
+                        say: R`La altura entra en primer grado: si duplicas $h$, el volumen se **duplica** exactamente.`
+                    },
+                    {
+                        t: 'Paso 4 · Comprobación en el reto',
+                        final: true,
+                        tex: [
+                            R`V_{\text{exacto}} = k\pi\text{ cm}^3,\qquad V_{\text{aprox}} \approx (k \cdot 3{,}14159)\text{ cm}^3`
+                        ],
+                        say: R`¡Completa el minijuego con candado sobre el gráfico del cilindro para desbloquear la recompensa! 🎯`
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 8. ESCENAS SVG INTERACTIVAS (CILINDRO Y CONO EN 3D)
+        // =========================================================================
+        const CylinderSvg = ({ rVal, hVal, tiltDeg = 0, highlightRadius, showVolumeBadge, stepIndex, onAdjustRH, onAdjustTilt }) => {
+            const svgRef = useRef(null);
+            const dragMode = useRef(null);
+            const cx = 250;
+            const rx = Math.max(46, Math.min(138, 28 + rVal * 6.5));
+            const ry = Math.max(15, Math.min(36, rx * 0.27));
+            const cylH = Math.max(76, Math.min(195, 58 + hVal * 5.8));
+            const yTop = Math.max(46, Math.min(125, 165 - cylH * 0.52));
+            const yBot = yTop + cylH;
+            const cyMid = (yTop + yBot) / 2;
+
+            const volumePi = rVal * rVal * hVal;
+            const approxVal = (volumePi * Math.PI).toFixed(2).replace('.', ',');
+            const showRCallout = highlightRadius || stepIndex >= 2;
+
+            const toSvgCoords = (clientX, clientY) => {
+                const svg = svgRef.current;
+                if (!svg) return { x: cx, y: cyMid };
+                const rect = svg.getBoundingClientRect();
+                if (!rect.width || !rect.height) return { x: cx, y: cyMid };
+                return {
+                    x: ((clientX - rect.left) / rect.width) * 520,
+                    y: ((clientY - rect.top) / rect.height) * 340
+                };
+            };
+
+            const onPointerDown = (e, mode) => {
+                if (!onAdjustRH && !onAdjustTilt) return;
+                e.stopPropagation();
+                dragMode.current = mode;
+                try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+            };
+
+            const onPointerMove = (e) => {
+                if (!dragMode.current) return;
+                const pt = toSvgCoords(e.clientX, e.clientY);
+                if (dragMode.current === 'r' && onAdjustRH) {
+                    const nextR = Math.max(2, Math.min(15, Math.round((pt.x - cx) / 6.5)));
+                    onAdjustRH(nextR, hVal);
+                } else if (dragMode.current === 'h' && onAdjustRH) {
+                    const nextH = Math.max(4, Math.min(24, Math.round((yBot - pt.y) / 5.8)));
+                    onAdjustRH(rVal, nextH);
+                } else if (dragMode.current === 'tilt' && onAdjustTilt) {
+                    const nextTilt = Math.max(-24, Math.min(24, Math.round((pt.x - cx) / 5)));
+                    onAdjustTilt(nextTilt);
+                }
+            };
+
+            const onPointerUp = (e) => {
+                if (!dragMode.current) return;
+                dragMode.current = null;
+                try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+            };
+
+            return (
+                <svg
+                    ref={svgRef}
+                    viewBox="0 0 520 340"
+                    preserveAspectRatio="xMidYMid meet"
+                    onPointerMove={onPointerMove}
+                    onPointerUp={onPointerUp}
+                    onPointerCancel={onPointerUp}
+                    className="w-full h-full touch-none select-none"
+                    role="img"
+                    aria-label="Cilindro de revolución interactivo"
+                >
+                    <defs>
+                        <linearGradient id="cylBodyGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.88" />
+                            <stop offset="45%" stopColor="#a5f3fc" stopOpacity="0.72" />
+                            <stop offset="100%" stopColor="#c084fc" stopOpacity="0.88" />
+                        </linearGradient>
+                        <linearGradient id="cylCapGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stopColor="#e0f2fe" />
+                            <stop offset="100%" stopColor="#67e8f9" />
+                        </linearGradient>
+                        <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
+                            <feGaussianBlur stdDeviation="4.5" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <rect x="2" y="2" width="516" height="336" rx="22" fill="#fbf7ff" stroke="#e9d5ff" strokeWidth="3" />
+
+                    {/* Sombra elíptica suave */}
+                    <ellipse cx={cx} cy={yBot + ry * 0.35} rx={rx * 1.06} ry={ry * 1.15} fill="#0f172a" opacity="0.08" />
+
+                    <g transform={`rotate(${tiltDeg} ${cx} ${cyMid})`} className="geo-t">
+                        {/* Arco posterior de la base inferior */}
+                        <path
+                            d={`M ${cx - rx} ${yBot} A ${rx} ${ry} 0 0 1 ${cx + rx} ${yBot}`}
+                            fill="none"
+                            stroke="#0284c7"
+                            strokeWidth="2.5"
+                            strokeDasharray="6 5"
+                        />
+
+                        {/* Cuerpo lateral del cilindro */}
+                        <path
+                            d={`M ${cx - rx} ${yTop} L ${cx - rx} ${yBot} A ${rx} ${ry} 0 0 0 ${cx + rx} ${yBot} L ${cx + rx} ${yTop} Z`}
+                            fill="url(#cylBodyGrad)"
+                            stroke="#0284c7"
+                            strokeWidth="3"
+                            strokeLinejoin="round"
+                        />
+
+                        {/* Base superior elíptica */}
+                        <ellipse
+                            cx={cx}
+                            cy={yTop}
+                            rx={rx}
+                            ry={ry}
+                            fill="url(#cylCapGrad)"
+                            stroke="#0284c7"
+                            strokeWidth="3"
+                        />
+
+                        {/* Radio superior punteado de referencia */}
+                        <line x1={cx} y1={yTop} x2={cx + rx} y2={yTop} stroke="#0369a1" strokeWidth="2" strokeDasharray="4 4" opacity="0.7" />
+                        <circle cx={cx} cy={yTop} r="4" fill="#0369a1" />
+
+                        {/* Radio inferior interactivo (arrastrable para alterar r) */}
+                        <line
+                            x1={cx}
+                            y1={yBot}
+                            x2={cx + rx}
+                            y2={yBot}
+                            stroke={showRCallout ? '#ff2e93' : '#dc2626'}
+                            strokeWidth={showRCallout ? '6' : '4'}
+                            strokeLinecap="round"
+                            filter={showRCallout ? 'url(#neonGlow)' : undefined}
+                            style={{ cursor: 'ew-resize' }}
+                            onPointerDown={(e) => onPointerDown(e, 'r')}
+                            className="geo-t"
+                        />
+                        <circle
+                            cx={cx + rx}
+                            cy={yBot}
+                            r="8"
+                            fill="#ff2e93"
+                            stroke="#ffffff"
+                            strokeWidth="2.5"
+                            style={{ cursor: 'ew-resize' }}
+                            onPointerDown={(e) => onPointerDown(e, 'r')}
+                        />
+                        <circle cx={cx} cy={yBot} r="4.5" fill={showRCallout ? '#ff2e93' : '#1e1b4b'} />
+
+                        <text
+                            x={cx + rx * 0.52}
+                            y={yBot + ry + 18}
+                            textAnchor="middle"
+                            fontSize="17"
+                            fill={showRCallout ? '#be185d' : '#b91c1c'}
+                            stroke="#ffffff"
+                            strokeWidth="4.5"
+                        >
+                            {showRCallout ? `r = ${fmt(rVal)} cm` : 'r = ?'}
+                        </text>
+
+                        {/* Cota lateral interactiva de altura h (arrastrable verticalmente) */}
+                        <line
+                            x1={cx + rx + 26}
+                            y1={yTop}
+                            x2={cx + rx + 26}
+                            y2={yBot}
+                            stroke="#1d4ed8"
+                            strokeWidth="3"
+                            style={{ cursor: 'ns-resize' }}
+                            onPointerDown={(e) => onPointerDown(e, 'h')}
+                        />
+                        <line x1={cx + rx + 18} y1={yTop} x2={cx + rx + 34} y2={yTop} stroke="#1d4ed8" strokeWidth="2.5" />
+                        <line x1={cx + rx + 18} y1={yBot} x2={cx + rx + 34} y2={yBot} stroke="#1d4ed8" strokeWidth="2.5" />
+                        <circle
+                            cx={cx + rx + 26}
+                            cy={yTop}
+                            r="7.5"
+                            fill="#2563eb"
+                            stroke="#ffffff"
+                            strokeWidth="2.5"
+                            style={{ cursor: 'ns-resize' }}
+                            onPointerDown={(e) => onPointerDown(e, 'h')}
+                        />
+
+                        <text
+                            x={cx + rx + 38}
+                            y={(yTop + yBot) / 2}
+                            dominantBaseline="middle"
+                            fontSize="17"
+                            fill="#1e1b4b"
+                            stroke="#ffffff"
+                            strokeWidth="4.5"
+                        >
+                            {`h = ${fmt(hVal)} cm`}
+                        </text>
+                    </g>
+
+                    {/* Manija inferior para inclinar / girar la vista del cilindro */}
+                    {onAdjustTilt && (
+                        <g
+                            onPointerDown={(e) => onPointerDown(e, 'tilt')}
+                            style={{ cursor: 'grab' }}
+                            className="geo-in"
+                        >
+                            <rect x="172" y="302" width="176" height="24" rx="12" fill="#f3e8ff" stroke="#9333ea" strokeWidth="2" />
+                            <text x="260" y="315" textAnchor="middle" dominantBaseline="middle" fontSize="12" fill="#581c87" stroke="none">
+                                {`↔ Arrastra inclinación (${tiltDeg > 0 ? '+' : ''}${tiltDeg}°)`}
+                            </text>
+                        </g>
+                    )}
+
+                    {/* Etiqueta flotante de volumen */}
+                    {showVolumeBadge && (
+                        <g className="animate-popIn">
+                            <rect
+                                x="16"
+                                y="18"
+                                width="178"
+                                height="62"
+                                rx="14"
+                                fill="#fef9c3"
+                                stroke="#eab308"
+                                strokeWidth="2.8"
+                            />
+                            <text x="105" y="42" textAnchor="middle" fontSize="15.5" fill="#1e1b4b" stroke="none">
+                                {`V = ${fmt(volumePi)}π cm³`}
+                            </text>
+                            <text x="105" y="64" textAnchor="middle" fontSize="13.5" fill="#7c3aed" stroke="none">
+                                {`≈ ${approxVal} cm³`}
+                            </text>
+                        </g>
+                    )}
+                </svg>
+            );
+        };
+
+        const ConeSvg = ({ rVal, hVal, showCylinderRef, highlightThird, stepIndex }) => {
+            const cx = 255;
+            const rx = Math.max(46, Math.min(134, 30 + rVal * 9.5));
+            const ry = Math.max(15, Math.min(34, rx * 0.27));
+            const coneH = Math.max(82, Math.min(190, 62 + hVal * 9.5));
+            const yApex = Math.max(44, Math.min(115, 166 - coneH * 0.52));
+            const yBot = yApex + coneH;
+
+            const volumeConePi = (rVal * rVal * hVal) / 3;
+            const volumeCylPi = rVal * rVal * hVal;
+            const approxCone = (volumeConePi * Math.PI).toFixed(2).replace('.', ',');
+
+            return (
+                <svg viewBox="0 0 520 340" preserveAspectRatio="xMidYMid meet" className="w-full h-full" role="img" aria-label="Cono de revolución interactivo">
+                    <defs>
+                        <linearGradient id="coneBodyGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stopColor="#93c5fd" stopOpacity="0.85" />
+                            <stop offset="55%" stopColor="#c4b5fd" stopOpacity="0.72" />
+                            <stop offset="100%" stopColor="#f9a8d4" stopOpacity="0.9" />
+                        </linearGradient>
+                        <linearGradient id="coneBaseGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stopColor="#bae6fd" />
+                            <stop offset="100%" stopColor="#e9d5ff" />
+                        </linearGradient>
+                    </defs>
+
+                    <rect x="2" y="2" width="516" height="336" rx="22" fill="#fbf7ff" stroke="#e9d5ff" strokeWidth="3" />
+
+                    {/* Cilindro envolvente de referencia (1/3) */}
+                    {showCylinderRef && (
+                        <g className="geo-in" opacity="0.75">
+                            <ellipse cx={cx} cy={yApex} rx={rx} ry={ry} fill="#fef9c3" stroke="#eab308" strokeWidth="2.2" strokeDasharray="6 4" />
+                            <line x1={cx - rx} y1={yApex} x2={cx - rx} y2={yBot} stroke="#eab308" strokeWidth="2.2" strokeDasharray="6 4" />
+                            <line x1={cx + rx} y1={yApex} x2={cx + rx} y2={yBot} stroke="#eab308" strokeWidth="2.2" strokeDasharray="6 4" />
+                        </g>
+                    )}
+
+                    {/* Arco trasero de la base */}
+                    <path
+                        d={`M ${cx - rx} ${yBot} A ${rx} ${ry} 0 0 1 ${cx + rx} ${yBot}`}
+                        fill="none"
+                        stroke="#2563eb"
+                        strokeWidth="2.4"
+                        strokeDasharray="6 5"
+                    />
+
+                    {/* Base circular elíptica */}
+                    <ellipse
+                        cx={cx}
+                        cy={yBot}
+                        rx={rx}
+                        ry={ry}
+                        fill="url(#coneBaseGrad)"
+                        stroke="#2563eb"
+                        strokeWidth="2.8"
+                    />
+
+                    {/* Superficie lateral del cono */}
+                    <path
+                        d={`M ${cx} ${yApex} L ${cx - rx} ${yBot} A ${rx} ${ry} 0 0 0 ${cx + rx} ${yBot} Z`}
+                        fill="url(#coneBodyGrad)"
+                        stroke="#1d4ed8"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                    />
+
+                    {/* Altura punteada h desde el vértice al centro de la base */}
+                    <line
+                        x1={cx}
+                        y1={yApex}
+                        x2={cx}
+                        y2={yBot}
+                        stroke="#4f46e5"
+                        strokeWidth="2.8"
+                        strokeDasharray="5 5"
+                    />
+                    <text x={cx - 12} y={(yApex + yBot) / 2} textAnchor="end" fontSize="16.5" fill="#312e81" stroke="#ffffff" strokeWidth="4.2">
+                        {`h = ${fmt(hVal)} cm`}
+                    </text>
+
+                    {/* Ángulo recto en el centro de la base */}
+                    <polyline
+                        points={`${cx + 12},${yBot} ${cx + 12},${yBot - 11} ${cx},${yBot - 11}`}
+                        fill="none"
+                        stroke="#1e1b4b"
+                        strokeWidth="2"
+                    />
+
+                    {/* Radio r en la base */}
+                    <line
+                        x1={cx}
+                        y1={yBot}
+                        x2={cx + rx}
+                        y2={yBot}
+                        stroke="#ff2e93"
+                        strokeWidth="4.5"
+                        strokeLinecap="round"
+                    />
+                    <polygon points={`${cx + rx},${yBot} ${cx + rx - 10},${yBot - 5} ${cx + rx - 10},${yBot + 5}`} fill="#ff2e93" />
+                    <circle cx={cx} cy={yBot} r="4.5" fill="#1e1b4b" />
+                    <text
+                        x={cx + rx * 0.52}
+                        y={yBot + ry + 18}
+                        textAnchor="middle"
+                        fontSize="16.5"
+                        fill="#be185d"
+                        stroke="#ffffff"
+                        strokeWidth="4.2"
+                    >
+                        {`r = ${fmt(rVal)} cm`}
+                    </text>
+
+                    {/* Tarjeta de volumen del cono */}
+                    <rect x="16" y="18" width="186" height={highlightThird || stepIndex >= 2 ? '82' : '62'} rx="14" fill="#fdf2f8" stroke="#ec4899" strokeWidth="2.6" />
+                    <text x="109" y="42" textAnchor="middle" fontSize="15" fill="#831843" stroke="none">
+                        {`V_cono = ${fmt(volumeConePi, Number.isInteger(volumeConePi) ? 0 : 2)}π cm³`}
+                    </text>
+                    <text x="109" y="63" textAnchor="middle" fontSize="13" fill="#be185d" stroke="none">
+                        {`≈ ${approxCone} cm³`}
+                    </text>
+                    {(highlightThird || stepIndex >= 2) && (
+                        <text x="109" y="84" textAnchor="middle" fontSize="12.5" fill="#047857" stroke="none">
+                            {`1/3 de ${fmt(volumeCylPi)}π cm³`}
+                        </text>
+                    )}
+                </svg>
+            );
+        };
+
+        // Gráfico del cilindro con candado interactivo para el minijuego de cada página
+        const CylinderLockGameSvg = ({ rVal, hVal, targetR, targetH, unlocked, onToggleLock, onAdjustStep, modeId }) => {
+            const cx = 255;
+            const rx = Math.max(48, Math.min(136, 28 + rVal * 6.4));
+            const ry = Math.max(15, Math.min(34, rx * 0.26));
+            const cylH = Math.max(78, Math.min(188, 60 + hVal * 5.4));
+            const yTop = Math.max(52, Math.min(126, 168 - cylH * 0.5));
+            const yBot = yTop + cylH;
+
+            const currentCylVolPi = rVal * rVal * hVal;
+            const currentConeVolPi = currentCylVolPi / 3;
+            const matchesTarget = rVal === targetR && hVal === targetH;
+
+            const missionLabel = modeId === 'cilindro'
+                ? `Meta: V = 2880π cm³, h = 20 cm → ajusta r = ${targetR} cm`
+                : modeId === 'cono'
+                    ? `Meta: r = ${targetR} cm, h = ${targetH} cm (V_cono = 75π cm³)`
+                    : `Meta del juego: r = ${targetR} cm, h = ${targetH} cm`;
+
+            return (
+                <svg viewBox="0 0 520 340" preserveAspectRatio="xMidYMid meet" className="w-full h-full" role="img" aria-label="Minijuego con candado en el gráfico del cilindro">
+                    <defs>
+                        <linearGradient id="gameCylGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stopColor={unlocked ? '#34d399' : '#38bdf8'} stopOpacity="0.88" />
+                            <stop offset="50%" stopColor={unlocked ? '#a7f3d0' : '#bae6fd'} stopOpacity="0.75" />
+                            <stop offset="100%" stopColor={unlocked ? '#60a5fa' : '#c084fc'} stopOpacity="0.88" />
+                        </linearGradient>
+                        <linearGradient id="gameCapGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stopColor="#fef9c3" />
+                            <stop offset="100%" stopColor={unlocked ? '#6ee7b7' : '#67e8f9'} />
+                        </linearGradient>
+                        <filter id="lockGlow" x="-40%" y="-40%" width="180%" height="180%">
+                            <feGaussianBlur stdDeviation="4.5" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <rect x="2" y="2" width="516" height="336" rx="22" fill="#fbf7ff" stroke={unlocked ? '#10b981' : '#e9d5ff'} strokeWidth="3.5" />
+
+                    {/* Cinta de misión superior */}
+                    <rect x="16" y="14" width="488" height="30" rx="12" fill="#0a0322" />
+                    <text x="260" y="33" textAnchor="middle" fontSize="13.5" fill="#ffe600" stroke="none">
+                        {missionLabel}
+                    </text>
+
+                    {/* Base trasera punteada */}
+                    <path
+                        d={`M ${cx - rx} ${yBot} A ${rx} ${ry} 0 0 1 ${cx + rx} ${yBot}`}
+                        fill="none"
+                        stroke="#0284c7"
+                        strokeWidth="2.4"
+                        strokeDasharray="6 5"
+                    />
+
+                    {/* Cuerpo del cilindro */}
+                    <path
+                        d={`M ${cx - rx} ${yTop} L ${cx - rx} ${yBot} A ${rx} ${ry} 0 0 0 ${cx + rx} ${yBot} L ${cx + rx} ${yTop} Z`}
+                        fill="url(#gameCylGrad)"
+                        stroke={unlocked ? '#059669' : '#0284c7'}
+                        strokeWidth="3.2"
+                        strokeLinejoin="round"
+                    />
+
+                    {/* Base superior */}
+                    <ellipse
+                        cx={cx}
+                        cy={yTop}
+                        rx={rx}
+                        ry={ry}
+                        fill="url(#gameCapGrad)"
+                        stroke={unlocked ? '#059669' : '#0284c7'}
+                        strokeWidth="3.2"
+                    />
+
+                    {/* Radio interactivo r en la base */}
+                    <line
+                        x1={cx}
+                        y1={yBot}
+                        x2={cx + rx}
+                        y2={yBot}
+                        stroke={unlocked ? '#059669' : '#ff2e93'}
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        filter="url(#lockGlow)"
+                    />
+                    <circle cx={cx} cy={yBot} r="5" fill="#0a0322" />
+                    <text
+                        x={cx + rx * 0.5}
+                        y={yBot + ry + 18}
+                        textAnchor="middle"
+                        fontSize="16.5"
+                        fill="#be185d"
+                        stroke="#ffffff"
+                        strokeWidth="4.2"
+                    >
+                        {`r = ${fmt(rVal)} cm`}
+                    </text>
+
+                    {/* Altura h a la derecha */}
+                    <line x1={cx + rx + 22} y1={yTop} x2={cx + rx + 22} y2={yBot} stroke="#2563eb" strokeWidth="2.8" />
+                    <line x1={cx + rx + 15} y1={yTop} x2={cx + rx + 29} y2={yTop} stroke="#2563eb" strokeWidth="2.4" />
+                    <line x1={cx + rx + 15} y1={yBot} x2={cx + rx + 29} y2={yBot} stroke="#2563eb" strokeWidth="2.4" />
+                    <text
+                        x={cx + rx + 34}
+                        y={(yTop + yBot) / 2}
+                        dominantBaseline="middle"
+                        fontSize="16.5"
+                        fill="#1e1b4b"
+                        stroke="#ffffff"
+                        strokeWidth="4.2"
+                    >
+                        {`h = ${fmt(hVal)} cm`}
+                    </text>
+
+                    {/* Botones rápidos dentro del SVG para ajustar r y h como videojuego */}
+                    <g
+                        onClick={() => onAdjustStep('r', -1)}
+                        style={{ cursor: 'pointer' }}
+                        role="button"
+                        tabIndex="0"
+                        aria-label="Disminuir radio r"
+                    >
+                        <rect x="18" y="102" width="66" height="32" rx="10" fill="#ffe4e6" stroke="#e11d48" strokeWidth="2.2" />
+                        <text x="51" y="122" textAnchor="middle" fontSize="14" fill="#9f1239" stroke="none">r − 1</text>
+                    </g>
+                    <g
+                        onClick={() => onAdjustStep('r', 1)}
+                        style={{ cursor: 'pointer' }}
+                        role="button"
+                        tabIndex="0"
+                        aria-label="Aumentar radio r"
+                    >
+                        <rect x="18" y="142" width="66" height="32" rx="10" fill="#fce7f3" stroke="#db2777" strokeWidth="2.2" />
+                        <text x="51" y="162" textAnchor="middle" fontSize="14" fill="#9d174d" stroke="none">r + 1</text>
+                    </g>
+                    <g
+                        onClick={() => onAdjustStep('h', -1)}
+                        style={{ cursor: 'pointer' }}
+                        role="button"
+                        tabIndex="0"
+                        aria-label="Disminuir altura h"
+                    >
+                        <rect x="18" y="192" width="66" height="32" rx="10" fill="#dbeafe" stroke="#2563eb" strokeWidth="2.2" />
+                        <text x="51" y="212" textAnchor="middle" fontSize="14" fill="#1e40af" stroke="none">h − 1</text>
+                    </g>
+                    <g
+                        onClick={() => onAdjustStep('h', 1)}
+                        style={{ cursor: 'pointer' }}
+                        role="button"
+                        tabIndex="0"
+                        aria-label="Aumentar altura h"
+                    >
+                        <rect x="18" y="232" width="66" height="32" rx="10" fill="#e0e7ff" stroke="#4f46e5" strokeWidth="2.2" />
+                        <text x="51" y="252" textAnchor="middle" fontSize="14" fill="#3730a3" stroke="none">h + 1</text>
+                    </g>
+
+                    {/* Candado interactivo en el centro del cilindro */}
+                    <g
+                        onClick={onToggleLock}
+                        style={{ cursor: 'pointer' }}
+                        role="button"
+                        tabIndex="0"
+                        aria-label={unlocked ? 'Candado desbloqueado' : 'Intentar abrir candado'}
+                        filter="url(#lockGlow)"
+                    >
+                        <rect
+                            x={cx - 42}
+                            y={(yTop + yBot) / 2 - 26}
+                            width="84"
+                            height="52"
+                            rx="14"
+                            fill={unlocked ? '#10b981' : (matchesTarget ? '#facc15' : '#0a0322')}
+                            stroke="#ffffff"
+                            strokeWidth="3"
+                        />
+                        <text
+                            x={cx}
+                            y={(yTop + yBot) / 2 + 2}
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                            fontSize="24"
+                            fill="#ffffff"
+                            stroke="none"
+                        >
+                            {unlocked ? '🔓' : '🔒'}
+                        </text>
+                    </g>
+
+                    {/* Lectura de volúmenes del cilindro y cono */}
+                    <rect x="332" y="56" width="172" height="68" rx="14" fill="#ffffff" stroke="#c4b5fd" strokeWidth="2.5" />
+                    <text x="418" y="79" textAnchor="middle" fontSize="13" fill="#7c3aed" stroke="none">Cilindro actual:</text>
+                    <text x="418" y="102" textAnchor="middle" fontSize="15.5" fill="#0f172a" stroke="none">
+                        {`${fmt(currentCylVolPi)}π cm³`}
+                    </text>
+
+                    <rect x="332" y="134" width="172" height="68" rx="14" fill="#fdf2f8" stroke="#f472b6" strokeWidth="2.5" />
+                    <text x="418" y="157" textAnchor="middle" fontSize="13" fill="#be185d" stroke="none">Cono (1/3):</text>
+                    <text x="418" y="180" textAnchor="middle" fontSize="15.5" fill="#831843" stroke="none">
+                        {`${fmt(currentConeVolPi, Number.isInteger(currentConeVolPi) ? 0 : 2)}π cm³`}
+                    </text>
+                </svg>
+            );
+        };
+
+        // =========================================================================
+        // 9. MINIJUEGO CON CANDADO SOBRE EL GRÁFICO DEL CILINDRO (EN CADA PÁGINA)
+        // =========================================================================
+        const LockGamePanel = ({ modeId, rVal, hVal, onSetRH, say, onWin }) => {
+            const targets = {
+                cilindro: { r: 12, h: 20, label: 'r = 12 cm y h = 20 cm (V = 2880π cm³)' },
+                cono: { r: 5, h: 9, label: 'r = 5 cm y h = 9 cm (V_cono = 75π cm³)' },
+                desafio: { r: 6, h: 10, label: 'r = 6 cm y h = 10 cm (V_cil = 360π cm³)' }
+            };
+            const target = targets[modeId] || targets.cilindro;
+            const [unlocked, setUnlocked] = useState(false);
+            const [statusText, setStatusText] = useState('🔒 Candado bloqueado: ajusta r y h en el gráfico del cilindro y toca el candado.');
+
+            useEffect(() => {
+                setUnlocked(false);
+                setStatusText(`🔒 Candado bloqueado: ajusta ${target.label} y toca el candado.`);
+            }, [modeId, target.label]);
+
+            const handleAdjustStep = (axis, delta) => {
+                sfx('pop');
+                if (axis === 'r') {
+                    const nextR = Math.max(2, Math.min(15, rVal + delta));
+                    onSetRH(nextR, hVal);
+                } else {
+                    const nextH = Math.max(4, Math.min(24, hVal + delta));
+                    onSetRH(rVal, nextH);
+                }
+            };
+
+            const handleToggleLock = () => {
+                if (unlocked) {
+                    sfx('pop');
+                    setStatusText('🔓 ¡Candado abierto! Ya resolviste el reto de este ejercicio.');
+                    return;
+                }
+                if (rVal === target.r && hVal === target.h) {
+                    setUnlocked(true);
+                    setStatusText('🔓 ¡Candado desbloqueado! ¡Victoria en el minijuego!');
+                    sfx('success');
+                    onWin();
+                    say(R`¡Candado abierto! Configuraste **${target.label}** directamente sobre el gráfico del cilindro. 🔓🏆`);
+                } else {
+                    sfx('pop-reverse');
+                    setStatusText(`🔒 Aún no coincide: tienes r = ${fmt(rVal)} cm, h = ${fmt(hVal)} cm (necesitas ${target.label}).`);
+                    say(R`Aún falta para abrir el candado: ajusta **r = ${target.r} cm** y **h = ${target.h} cm** en el gráfico del cilindro.`);
+                }
+            };
+
+            return (
+                <div className="rounded-2xl bg-white border-2 border-[#c4b5fd] p-2.5 flex flex-col gap-2 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-black uppercase tracking-wider text-[#7c3aed]">
+                            {unlocked ? '🔓 Minijuego · Candado abierto' : '🔒 Minijuego con candado · Gráfico del cilindro'}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                            <BigBtn
+                                kind="cool"
+                                small
+                                onClick={() => { sfx('pop'); onSetRH(target.r, target.h); }}
+                            >
+                                ⚡ Ajustar meta
+                            </BigBtn>
+                            <BigBtn
+                                kind={unlocked ? 'ok' : 'lime'}
+                                small
+                                onClick={handleToggleLock}
+                            >
+                                {unlocked ? '🔓 Desbloqueado' : '🔑 Abrir candado'}
+                            </BigBtn>
+                        </div>
+                    </div>
+
+                    <div className="viz-box relative rounded-2xl overflow-hidden" style={{ '--ar': '520 / 340' }}>
+                        <CylinderLockGameSvg
+                            rVal={rVal}
+                            hVal={hVal}
+                            targetR={target.r}
+                            targetH={target.h}
+                            unlocked={unlocked}
+                            onToggleLock={handleToggleLock}
+                            onAdjustStep={handleAdjustStep}
+                            modeId={modeId}
+                        />
+                    </div>
+
+                    <div className={`text-xs sm:text-sm font-black px-2.5 py-1.5 rounded-xl ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-900'}`}>
+                        {statusText}
+                    </div>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 10. ESCENA INTERACTIVA PRINCIPAL
+        // =========================================================================
+        const InteractiveStage = ({ mode, stepIndex, say, onWin }) => {
+            const [rCyl, setRCyl] = useState(10);
+            const [hCyl, setHCyl] = useState(20);
+            const [tiltCyl, setTiltCyl] = useState(0);
+            const [rCone, setRCone] = useState(3);
+            const [hCone, setHCone] = useState(9);
+            const [freeShape, setFreeShape] = useState('cilindro');
+            const [rFree, setRFree] = useState(4);
+            const [hFree, setHFree] = useState(10);
+            const [tiltFree, setTiltFree] = useState(0);
+            const [showCylRef, setShowCylRef] = useState(false);
+            const [highlightR, setHighlightR] = useState(false);
+
+            useEffect(() => {
+                if (mode.id === 'cilindro') {
+                    setRCyl(10);
+                    setHCyl(20);
+                    setTiltCyl(0);
+                    setHighlightR(false);
+                } else if (mode.id === 'cono') {
+                    setRCone(3);
+                    setHCone(9);
+                    setShowCylRef(false);
+                } else {
+                    setTiltFree(0);
+                }
+            }, [mode.id]);
+
+            const activeR = mode.id === 'cilindro' ? rCyl : (mode.id === 'cono' ? rCone : rFree);
+            const activeH = mode.id === 'cilindro' ? hCyl : (mode.id === 'cono' ? hCone : hFree);
+            const activeTilt = mode.id === 'cilindro' ? tiltCyl : tiltFree;
+            const isConeView = mode.id === 'cono' || (mode.id === 'desafio' && freeShape === 'cono');
+
+            const setActiveRH = (nextR, nextH) => {
+                if (mode.id === 'cilindro') {
+                    setRCyl(nextR); setHCyl(nextH);
+                } else if (mode.id === 'cono') {
+                    setRCone(nextR); setHCone(nextH);
+                } else {
+                    setRFree(nextR); setHFree(nextH);
+                }
+            };
+
+            const setActiveTilt = (nextTilt) => {
+                if (mode.id === 'cilindro') setTiltCyl(nextTilt);
+                else if (mode.id === 'desafio') setTiltFree(nextTilt);
+            };
+
+            const volPi = isConeView ? (activeR * activeR * activeH) / 3 : activeR * activeR * activeH;
+
+            return (
+                <div className="scene-h relative flex flex-col gap-2 min-h-0">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                        <span className="text-xs font-black uppercase tracking-wider text-[#7c3aed]">
+                            {isConeView ? 'Simulación 3D · Cono de revolución' : 'Simulación 3D · Cilindro de revolución (arrastra r, h o inclinación)'}
+                        </span>
+                        <span className="text-xs font-black text-slate-500">
+                            {isConeView ? R`V = \tfrac{1}{3}\pi r^2 h` : R`V = \pi r^2 h`}
+                        </span>
+                    </div>
+
+                    <div className="viz-box relative rounded-2xl overflow-hidden shadow-inner" style={{ '--ar': '520 / 340' }}>
+                        {isConeView ? (
+                            <ConeSvg
+                                rVal={activeR}
+                                hVal={activeH}
+                                showCylinderRef={showCylRef}
+                                highlightThird={showCylRef}
+                                stepIndex={stepIndex}
+                            />
+                        ) : (
+                            <CylinderSvg
+                                rVal={activeR}
+                                hVal={activeH}
+                                tiltDeg={activeTilt}
+                                highlightRadius={highlightR}
+                                showVolumeBadge={true}
+                                stepIndex={stepIndex}
+                                onAdjustRH={setActiveRH}
+                                onAdjustTilt={setActiveTilt}
+                            />
+                        )}
+                    </div>
+
+                    {/* Chips de lectura rápida */}
+                    <div className="flex flex-wrap gap-1.5 items-stretch">
+                        <Stat label="Radio r" value={<span className="m-inline"><Tex tex={`${fmt(activeR)}\\text{ cm}`} /></span>} color="#ff2e93" />
+                        <Stat label="Altura h" value={<span className="m-inline"><Tex tex={`${fmt(activeH)}\\text{ cm}`} /></span>} color="#2563eb" />
+                        <Stat label="Volumen" value={<span className="m-inline"><Tex tex={`${fmt(volPi, Number.isInteger(volPi) ? 0 : 2)}\\pi\\text{ cm}^3`} /></span>} color="#059669" />
+
+                        {!isConeView ? (
+                            <>
+                                <BigBtn
+                                    kind="cool"
+                                    small
+                                    onClick={() => {
+                                        sfx('pop');
+                                        setHighlightR(prev => !prev);
+                                        say(R`Resaltamos el **radio $r$** en la base circular del cilindro.`);
+                                    }}
+                                >
+                                    📏 {highlightR ? 'Quitar resaltado r' : 'Resaltar radio r'}
+                                </BigBtn>
+                                <BigBtn
+                                    kind="light"
+                                    small
+                                    onClick={() => {
+                                        sfx('pop');
+                                        setActiveTilt(((activeTilt + 12) > 24) ? -12 : activeTilt + 12);
+                                    }}
+                                >
+                                    ↻ Inclinar cilindro
+                                </BigBtn>
+                            </>
+                        ) : (
+                            <CylinderSvg
+                                rVal={activeR}
+                                hVal={activeH}
+                                highlightRadius={highlightR}
+                                showVolumeBadge={true}
+                                stepIndex={stepIndex}
+                            />
+                        )}
+                    </div>
+
+                    {/* Chips de lectura rápida */}
+                    <div className="flex flex-wrap gap-1.5 items-stretch">
+                        <Stat label="Radio r" value={<span className="m-inline"><Tex tex={`${fmt(activeR)}\\text{ cm}`} /></span>} color="#ff2e93" />
+                        <Stat label="Altura h" value={<span className="m-inline"><Tex tex={`${fmt(activeH)}\\text{ cm}`} /></span>} color="#2563eb" />
+                        <Stat label="Volumen" value={<span className="m-inline"><Tex tex={`${fmt(volPi, Number.isInteger(volPi) ? 0 : 2)}\\pi\\text{ cm}^3`} /></span>} color="#059669" />
+
+                        {!isConeView ? (
+                            <BigBtn
+                                kind="cool"
+                                small
+                                onClick={() => {
+                                    sfx('pop');
+                                    setHighlightR(prev => !prev);
+                                    say(R`Resaltamos el **radio $r$** en la base circular del cilindro.`);
+                                }}
+                            >
+                                📏 {highlightR ? 'Quitar resaltado r' : 'Resaltar radio r'}
+                            </BigBtn>
+                        ) : (
+                            <BigBtn
+                                kind="cool"
+                                small
+                                onClick={() => {
+                                    sfx('pop');
+                                    setShowCylRef(prev => !prev);
+                                    say(R`Un cono con el mismo radio y altura equivale a **$\tfrac{1}{3}$** del cilindro envolvente.`);
+                                }}
+                            >
+                                🛢️ {showCylRef ? 'Ocultar cilindro 1/3' : 'Ver relación 1/3'}
+                            </BigBtn>
+                        )}
+
+                        {mode.id === 'desafio' && (
+                            <BigBtn
+                                kind="hot"
+                                small
+                                onClick={() => {
+                                    sfx('swoosh');
+                                    setFreeShape(s => s === 'cilindro' ? 'cono' : 'cilindro');
+                                }}
+                            >
+                                🔄 Cambiar a {freeShape === 'cilindro' ? 'Cono' : 'Cilindro'}
+                            </BigBtn>
+                        )}
+                    </div>
+
+                    {/* Controles deslizantes para explorar r y h en tiempo real */}
+                    <div className="rounded-2xl bg-white border-2 border-slate-200 p-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="flex items-center gap-2 px-1">
+                            <label htmlFor="slider-r" className="text-xs font-black text-slate-800 whitespace-nowrap">
+                                Radio r: <span className="text-[#ff2e93] tabular-nums">{fmt(activeR)} cm</span>
+                            </label>
+                            <input
+                                id="slider-r"
+                                type="range"
+                                min="2"
+                                max="15"
+                                step="1"
+                                value={activeR}
+                                onChange={(e) => setActiveRH(Number(e.target.value), activeH)}
+                                className="flex-1 accent-[#ff2e93]"
+                            />
+                        </div>
+                        <div className="flex items-center gap-2 px-1">
+                            <label htmlFor="slider-h" className="text-xs font-black text-slate-800 whitespace-nowrap">
+                                Altura h: <span className="text-[#2563eb] tabular-nums">{fmt(activeH)} cm</span>
+                            </label>
+                            <input
+                                id="slider-h"
+                                type="range"
+                                min="4"
+                                max="24"
+                                step="1"
+                                value={activeH}
+                                onChange={(e) => setActiveRH(activeR, Number(e.target.value))}
+                                className="flex-1 accent-[#2563eb]"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Minijuego con candado sobre el gráfico del cilindro presente en cada página */}
+                    <LockGamePanel
+                        modeId={mode.id}
+                        rVal={activeR}
+                        hVal={activeH}
+                        onSetRH={setActiveRH}
+                        say={say}
+                        onWin={onWin}
+                    />
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 12. APLICACIÓN PRINCIPAL (CARÁTULA CON AUTO-AVANCE DE 5s + EJERCICIOS)
+        // =========================================================================
+        const COVER_AUTO_MS = 5000;
+        const EXERCISE_COVER_MS = 2200;
+        const STEP_AUTO_MS = 2400;
+
+        const App = () => {
+            const [screen, setScreen] = useState('cover');
+            const [autoAdvance, setAutoAdvance] = useState(true);
+            const [autoSequence, setAutoSequence] = useState(true);
+            const [explanationPaused, setExplanationPaused] = useState(false);
+            const [exerciseCoverOpen, setExerciseCoverOpen] = useState(false);
+            const [lockOpening, setLockOpening] = useState(false);
+            const [remainingMs, setRemainingMs] = useState(COVER_AUTO_MS);
+            const [modeIdx, setModeIdx] = useState(0);
+            const [step, setStep] = useState(0);
+            const [customRobotMsg, setCustomRobotMsg] = useState(null);
+            const [muted, setMuted] = useState(false);
+            const [completedModes, setCompletedModes] = useState([]);
+            const [allFinishedBanner, setAllFinishedBanner] = useState(false);
+            const [confetti, fireConfetti] = useConfetti();
+
+            const pauseExplanationForDrawing = useCallback(() => {
+                setExplanationPaused(true);
+                setAutoSequence(false);
+            }, []);
+
+            const wb = useWhiteboard(screen === 'lab', pauseExplanationForDrawing);
+            const stepsScrollRef = useRef(null);
+
+            const mode = MODES[modeIdx];
+            const lastStep = mode.steps.length - 1;
+
+            const enterLabAt = useCallback((idx, withSequence = true) => {
+                AudioController.init();
+                AudioController.startBGM();
+                sfx('swoosh');
+                setAllFinishedBanner(false);
+                setExplanationPaused(false);
+                setModeIdx(idx);
+                setStep(0);
+                setCustomRobotMsg(null);
+                setLockOpening(false);
+                setExerciseCoverOpen(true);
+                setAutoSequence(withSequence);
+                setScreen('lab');
+                window.scrollTo(0, 0);
+            }, []);
+
+            const unlockExerciseCover = useCallback(() => {
+                if (lockOpening || !exerciseCoverOpen) return;
+                setLockOpening(true);
+                sfx('success');
+                setTimeout(() => {
+                    setExerciseCoverOpen(false);
+                    setLockOpening(false);
+                }, 650);
+            }, [lockOpening, exerciseCoverOpen]);
+
+            // Temporizador de 5 segundos en la portada principal: luego muestra la portada del Ejercicio 1 con candado
+            useEffect(() => {
+                if (screen !== 'cover' || !autoAdvance) return;
+                const startTime = performance.now();
+                setRemainingMs(COVER_AUTO_MS);
+
+                const interval = setInterval(() => {
+                    const elapsed = performance.now() - startTime;
+                    const left = Math.max(0, COVER_AUTO_MS - elapsed);
+                    setRemainingMs(left);
+                    if (left <= 0) {
+                        clearInterval(interval);
+                        enterLabAt(0, true);
+                    }
+                }, 60);
+
+                return () => clearInterval(interval);
+            }, [screen, autoAdvance, enterLabAt]);
+
+            // Apertura automática del candado de portada de cada ejercicio tras breve pausa
+            useEffect(() => {
+                if (screen !== 'lab' || !exerciseCoverOpen || !autoSequence || lockOpening) return;
+                const timer = setTimeout(() => {
+                    unlockExerciseCover();
+                }, EXERCISE_COVER_MS);
+                return () => clearTimeout(timer);
+            }, [screen, exerciseCoverOpen, autoSequence, lockOpening, unlockExerciseCover]);
+
+            const celebrate = useCallback(() => {
+                fireConfetti();
+                setCompletedModes(prev => prev.includes(mode.id) ? prev : [...prev, mode.id]);
+            }, [fireConfetti, mode.id]);
+
+            const goToStep = useCallback((nextStep) => {
+                const clamped = Math.max(0, Math.min(lastStep, nextStep));
+                setCustomRobotMsg(null);
+                setStep(clamped);
+                if (clamped === lastStep && step !== lastStep) {
+                    sfx('success');
+                    celebrate();
+                } else {
+                    sfx(clamped < step ? 'pop-reverse' : 'pop');
+                }
+            }, [lastStep, step, celebrate]);
+
+            const nextAction = useCallback(() => {
+                AudioController.init();
+                AudioController.startBGM();
+                if (step < lastStep) {
+                    goToStep(step + 1);
+                } else if (modeIdx < MODES.length - 1) {
+                    sfx('swoosh');
+                    setModeIdx(i => i + 1);
+                    setStep(0);
+                    setCustomRobotMsg(null);
+                    setLockOpening(false);
+                    setExerciseCoverOpen(true);
+                } else {
+                    sfx('success');
+                    fireConfetti();
+                    setCompletedModes(MODES.map(m => m.id));
+                    setAutoSequence(false);
+                    setAllFinishedBanner(true);
+                }
+            }, [step, lastStep, modeIdx, goToStep, fireConfetti]);
+
+            // Avance automático de la resolución paso a paso en todos los ejercicios
+            useEffect(() => {
+                if (screen !== 'lab' || exerciseCoverOpen || !autoSequence || explanationPaused || allFinishedBanner) return;
+                const timer = setTimeout(() => {
+                    nextAction();
+                }, STEP_AUTO_MS);
+                return () => clearTimeout(timer);
+            }, [screen, exerciseCoverOpen, autoSequence, explanationPaused, allFinishedBanner, step, modeIdx, nextAction]);
+
+            const prevAction = useCallback(() => {
+                setAutoSequence(false);
+                if (step > 0) goToStep(step - 1);
+            }, [step, goToStep]);
+
+            const resetExercise = () => {
+                sfx('swoosh');
+                setAllFinishedBanner(false);
+                setStep(0);
+                setCustomRobotMsg(null);
+            };
+
+            useEffect(() => {
+                const onKey = (e) => {
+                    if (screen !== 'lab') return;
+                    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+                    if (e.key === 'ArrowRight') { setAutoSequence(false); nextAction(); }
+                    if (e.key === 'ArrowLeft') prevAction();
+                };
+                window.addEventListener('keydown', onKey);
+                return () => window.removeEventListener('keydown', onKey);
+            }, [screen, nextAction, prevAction]);
+
+            useEffect(() => {
+                const box = stepsScrollRef.current;
+                if (!box) return;
+                const el = box.querySelector(`[data-step="${step}"]`);
+                if (el && box.scrollHeight > box.clientHeight + 4) {
+                    box.scrollTo({ top: Math.max(0, el.offsetTop - 8), behavior: 'smooth' });
+                }
+            }, [step, modeIdx]);
+
+            useEffect(() => {
+                const onFirstTouch = () => {
+                    AudioController.init();
+                    AudioController.startBGM();
+                };
+                window.addEventListener('pointerdown', onFirstTouch, { once: true });
+                return () => window.removeEventListener('pointerdown', onFirstTouch);
+            }, []);
+
+            const toggleMute = () => {
+                AudioController.init();
+                setMuted(AudioController.toggleMute());
+            };
+
+            const say = useCallback((msg) => setCustomRobotMsg(msg), []);
+            const isExplanationActive = autoSequence && !explanationPaused;
+            const baseRobotText = customRobotMsg || (step === 0 ? mode.sayInit : mode.steps[step].say);
+            const activeRobotText = explanationPaused
+                ? `${baseRobotText} (⏸ **Explicación en pausa**)`
+                : baseRobotText;
+            const progressPct = Math.round(((COVER_AUTO_MS - remainingMs) / COVER_AUTO_MS) * 100);
+            const secondsLeft = Math.ceil(remainingMs / 1000);
+
+            return (
+                <div className="app-bg relative screen-min overflow-x-hidden font-['Nunito']">
+                    <FloatingBackground />
+                    {confetti}
+
+                    {screen === 'cover' ? (
+                        <div className="relative z-10 screen-min flex flex-col justify-between safe-x safe-t safe-b">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 border-2 border-yellow-300/70 backdrop-blur-md font-black text-[#ffe600] text-xs sm:text-sm">
+                                    <Rocket size={16} /> TuProfe20 Lab · Carátula Principal
+                                </div>
+                                <button
+                                    onClick={toggleMute}
+                                    aria-label={muted ? 'Activar sonido' : 'Silenciar'}
+                                    className="w-12 h-12 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center justify-center hover:bg-white/20 active:scale-95"
+                                >
+                                    {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+                                </button>
+                            </div>
+
+                            <div className="flex-1 w-full max-w-6xl mx-auto flex flex-col items-center justify-center gap-4 py-3">
+                                <h1 className="text-center font-black uppercase tracking-tight leading-[0.95] text-[2.4rem] min-[440px]:text-6xl sm:text-7xl lg:text-8xl animate-popIn">
+                                    <span className="neon-text-big">TUPROFE20 LAB</span>
+                                    <br />
+                                    <span className="neon-text-big">EJERCICIOS</span>
+                                </h1>
+
+                                <p className="text-center text-white/95 font-extrabold text-sm sm:text-xl max-w-2xl">
+                                    Sólidos de revolución (cilindro y cono) · Portada con candado de videojuego, resaltador de 5s y resolución paso a paso.
+                                </p>
+
+                                {/* Indicador de cuenta regresiva de 5 segundos hacia el Ejercicio 1 */}
+                                <div className="w-full max-w-xl rounded-2xl bg-white/10 border-2 border-cyan-300/60 backdrop-blur-md p-3 flex flex-col gap-2">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-black">
+                                        <span className="text-[#00f0ff]">
+                                            {autoAdvance
+                                                ? `⏳ Pasando a la portada del Ejercicio 1 en ${secondsLeft}s...`
+                                                : '⏸️ Auto-avance pausado'}
+                                        </span>
+                                        <button
+                                            onClick={() => setAutoAdvance(a => !a)}
+                                            className="min-h-[44px] px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-black"
+                                        >
+                                            {autoAdvance ? '⏸ Pausar 5s' : '▶ Reanudar 5s'}
+                                        </button>
+                                    </div>
+                                    <div className="w-full h-3 rounded-full bg-black/40 overflow-hidden border border-white/20">
+                                        <div
+                                            className="h-full bg-gradient-to-r from-[#00f0ff] via-[#ff3df2] to-[#ffe600] transition-all duration-75"
+                                            style={{ width: `${autoAdvance ? progressPct : 100}%` }}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="w-full max-w-2xl">
+                                    <RobotSays
+                                        text={R`¡Bienvenido a **TuProfe20 Lab · Ejercicios**! En 5 segundos abriremos la portada del **Ejercicio 1** como un candado de videojuego y resolveremos todos los pasos. 🚀`}
+                                        step={1}
+                                        maxSteps={3}
+                                    />
+                                </div>
+
+                                <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-3 mt-1">
+                                    {MODES.map((m, i) => (
+                                        <button
+                                            key={m.id}
+                                            onClick={() => enterLabAt(i, true)}
+                                            className="group relative text-left rounded-[1.4rem] border-[3px] border-white/25 bg-white/10 backdrop-blur-md p-3.5 hover:border-yellow-300 hover:-translate-y-1 active:scale-[0.98] transition-all flex flex-col justify-between gap-2"
+                                        >
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span
+                                                    className="px-2.5 py-1 rounded-xl font-black text-xs text-[#0a0322]"
+                                                    style={{ background: m.color, boxShadow: `0 0 12px ${m.color}` }}
+                                                >
+                                                    {m.badge}
+                                                </span>
+                                                {completedModes.includes(m.id) && (
+                                                    <span className="w-7 h-7 rounded-full bg-[#c6ff00] text-[#0a0322] font-black flex items-center justify-center text-sm">
+                                                        ✓
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="font-black text-white text-base sm:text-lg">{m.tag}</div>
+                                            <div className="rounded-xl bg-white/95 px-2.5 py-1.5 m-dark text-xs sm:text-sm font-bold leading-snug">
+                                                <Tx text={m.stmt} />
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <BigBtn kind="hot" onClick={() => enterLabAt(0, true)} className="text-base sm:text-lg px-8 shadow-[0_0_24px_rgba(255,46,147,0.6)]">
+                                    🚀 ¡Entrar ahora a TuProfe20 Lab · Ejercicios!
+                                </BigBtn>
+                            </div>
+
+                            <footer className="text-center text-xs font-bold text-white/45">
+                                TuProfe20 Lab · Geometría del espacio · Cilindro y Cono de revolución
+                            </footer>
+                        </div>
+                    ) : (
+                        <div className="lab-shell relative z-10 flex flex-col gap-2 safe-x safe-t safe-b">
+                            <header className="flex items-center gap-2 sm:gap-3">
+                                <button
+                                    onClick={() => { sfx('swoosh'); setAutoAdvance(false); setAutoSequence(false); setScreen('cover'); }}
+                                    aria-label="Portada"
+                                    className="shrink-0 h-12 px-3 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center gap-1.5 font-black hover:bg-white/20 active:scale-95"
+                                >
+                                    <Home size={20} />
+                                    <span className="hidden sm:inline">Portada</span>
+                                </button>
+                                <div className="flex-1 min-w-0">
+                                    <div className="font-black text-base sm:text-xl leading-tight truncate">
+                                        <span className="text-[#ffe600]">{mode.bannerTitle}</span>
+                                    </div>
+                                    <div className="hide-short text-xs font-bold text-white/65 truncate">
+                                        TuProfe20 Lab · Resaltador de 5s + Portada candado + Resolución paso a paso
+                                    </div>
+                                </div>
+                                <button
+                                    onClick={toggleMute}
+                                    aria-label={muted ? 'Activar sonido' : 'Silenciar'}
+                                    className="shrink-0 w-12 h-12 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center justify-center hover:bg-white/20 active:scale-95"
+                                >
+                                    {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+                                </button>
+                            </header>
+
+                            <nav className="ex-nav" aria-label="Modos de simulación">
+                                {MODES.map((m, i) => (
+                                    <button
+                                        key={m.id}
+                                        onClick={() => enterLabAt(i, true)}
+                                        aria-current={i === modeIdx ? 'true' : undefined}
+                                        className={`relative min-h-[44px] px-3 rounded-2xl font-black text-sm border-2 transition-all active:scale-95 flex items-center justify-center gap-2 ${
+                                            i === modeIdx
+                                                ? 'text-[#0a0322] border-white scale-[1.01]'
+                                                : 'bg-white/10 text-white border-white/25 hover:bg-white/20'
+                                        }`}
+                                        style={i === modeIdx ? { background: m.color, boxShadow: `0 0 16px ${m.color}` } : {}}
+                                    >
+                                        <span>{m.tab}</span>
+                                        {completedModes.includes(m.id) && (
+                                            <span className="w-5 h-5 rounded-full bg-[#0a0322] text-[#c6ff00] text-xs leading-5">✓</span>
+                                        )}
+                                    </button>
+                                ))}
+                            </nav>
+
+                            <main className="lab-main">
+                                <div className="stage relative flex flex-col rounded-[1.5rem] overflow-hidden bg-white border-[4px] border-white shadow-[0_0_28px_rgba(255,61,242,0.4)]">
+                                    {/* Portada animada tipo candado de videojuego de cada ejercicio */}
+                                    {exerciseCoverOpen && (
+                                        <div
+                                            className={`absolute inset-0 z-[70] bg-gradient-to-br from-[#0a0322] via-[#230a63] to-[#46075e] flex flex-col items-center justify-center gap-4 p-5 text-center transition-all duration-500 ${
+                                                lockOpening ? 'opacity-0 scale-110 pointer-events-none' : 'opacity-100 scale-100'
+                                            }`}
+                                        >
+                                            <div className="px-4 py-1.5 rounded-full bg-white/10 border border-yellow-300/70 text-[#ffe600] font-black text-xs sm:text-sm uppercase tracking-wider">
+                                                {mode.coverTitle}
+                                            </div>
+                                            <div className="text-3xl sm:text-5xl font-black uppercase neon-text-big">
+                                                {mode.badge}
+                                            </div>
+                                            <p className="max-w-xl text-white/90 font-extrabold text-sm sm:text-base m-head">
+                                                <Tx text={mode.stmt} hl="text-[#ffe600]" />
+                                            </p>
+                                            <button
+                                                onClick={unlockExerciseCover}
+                                                className={`min-h-[56px] px-7 py-3 rounded-3xl font-black text-lg sm:text-xl border-4 border-white shadow-[0_0_28px_rgba(255,230,0,0.65)] transition-all active:scale-95 flex items-center gap-3 ${
+                                                    lockOpening
+                                                        ? 'bg-emerald-400 text-[#0a0322] scale-110'
+                                                        : 'bg-gradient-to-r from-[#ffe600] to-[#ff2e93] text-[#0a0322] animate-bounce'
+                                                }`}
+                                            >
+                                                <span className="text-2xl">{lockOpening ? '🔓' : '🔒'}</span>
+                                                <span>{lockOpening ? '¡Candado abierto! Entrando...' : 'Abrir candado del ejercicio'}</span>
+                                            </button>
+                                        </div>
+                                    )}
+
+                                    {/* Banner de celebración al terminar todos los ejercicios */}
+                                    {allFinishedBanner && (
+                                        <div className="absolute inset-0 z-[65] bg-[#0a0322]/90 backdrop-blur-md flex flex-col items-center justify-center gap-4 p-6 text-center animate-popIn">
+                                            <div className="text-4xl sm:text-6xl font-black uppercase neon-text-big">
+                                                🏆 ¡BIEN HECHO! 🏆
+                                            </div>
+                                            <p className="text-white font-extrabold text-base sm:text-xl max-w-xl">
+                                                ¡Completaste todos los ejercicios y pasos de TuProfe20 Lab!
+                                            </p>
+                                            <div className="flex flex-wrap items-center justify-center gap-3">
+                                                <BigBtn kind="lime" onClick={() => enterLabAt(0, true)}>
+                                                    🔁 Repetir todo desde el Ejercicio 1
+                                                </BigBtn>
+                                                <BigBtn kind="cool" onClick={() => { setAllFinishedBanner(false); setAutoSequence(false); }}>
+                                                    🔍 Seguir explorando el laboratorio
+                                                </BigBtn>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <div className="shrink-0 bg-[#0a0322] px-3 sm:px-4 py-2 border-b-4" style={{ borderColor: mode.color }}>
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span
+                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-black text-xs sm:text-sm text-[#0a0322]"
+                                                style={{ background: mode.color }}
+                                            >
+                                                {mode.badge} · {mode.tag}
+                                            </span>
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                <button
+                                                    onClick={() => {
+                                                        sfx('pop');
+                                                        if (explanationPaused) {
+                                                            setExplanationPaused(false);
+                                                            setAutoSequence(true);
+                                                        } else {
+                                                            setExplanationPaused(true);
+                                                            setAutoSequence(false);
+                                                        }
+                                                    }}
+                                                    className={`min-h-[44px] px-3 rounded-xl font-black text-xs sm:text-sm border-2 transition-all ${
+                                                        explanationPaused
+                                                            ? 'bg-amber-300 text-slate-950 border-amber-500'
+                                                            : 'bg-cyan-300 text-slate-950 border-cyan-500'
+                                                    }`}
+                                                >
+                                                    {explanationPaused ? '▶ Reanudar explicación' : '⏸ Pausar explicación'}
+                                                </button>
+                                                <button
+                                                    onClick={() => {
+                                                        const nextAuto = !autoSequence;
+                                                        setAutoSequence(nextAuto);
+                                                        if (nextAuto) setExplanationPaused(false);
+                                                    }}
+                                                    className={`min-h-[44px] px-3 rounded-xl font-black text-xs sm:text-sm border-2 transition-all ${
+                                                        isExplanationActive
+                                                            ? 'bg-emerald-400 text-[#0a0322] border-emerald-200'
+                                                            : 'bg-white/15 text-white border-white/30'
+                                                    }`}
+                                                >
+                                                    {isExplanationActive ? '⏩ Auto-pasos: ON' : '⏸ Auto-pasos: OFF'}
+                                                </button>
+                                                {wb.toolbar}
+                                            </div>
+                                        </div>
+                                        <p className="mt-1.5 text-white font-extrabold text-sm sm:text-base leading-snug m-head">
+                                            <Tx text={mode.stmt} hl="text-[#ffe600]" />
+                                        </p>
+                                    </div>
+
+                                    <div className="split relative flex-1 min-h-0">
+                                        {wb.canvas}
+
+                                        <section className="split-main scroll-y thin-scroll relative bg-slate-50 p-2.5 sm:p-3 flex flex-col" aria-label="Escena interactiva">
+                                            <InteractiveStage
+                                                mode={mode}
+                                                stepIndex={step}
+                                                say={say}
+                                                onWin={celebrate}
+                                            />
+                                        </section>
+
+                                        <aside className="split-side flex flex-col gap-2 p-2.5 sm:p-3 bg-gradient-to-b from-[#f5e1ff] to-[#d9c2ff] text-slate-800">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-xs font-black uppercase tracking-widest text-[#7c3aed]">
+                                                    Resolución paso a paso
+                                                </span>
+                                                <div className="flex gap-1" aria-hidden="true">
+                                                    {mode.steps.map((_, i) => (
+                                                        <span
+                                                            key={i}
+                                                            className={`h-2.5 rounded-full transition-all ${i <= step ? 'bg-[#ff2e93] w-5' : 'bg-white w-2.5'}`}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            <div ref={stepsScrollRef} className="scroll-y thin-scroll flex-1 min-h-0 flex flex-col gap-1.5 pr-0.5">
+                                                {mode.steps.slice(0, step + 1).map((s, i) => (
+                                                    <StepCard key={mode.id + '-' + i} s={s} index={i} isCurrent={i === step} />
+                                                ))}
+                                            </div>
+
+                                            <RobotSays
+                                                text={activeRobotText}
+                                                step={step}
+                                                maxSteps={lastStep}
+                                                highlight={!!customRobotMsg || explanationPaused}
+                                            />
+
+                                            <div className="flex gap-1.5 items-stretch">
+                                                <BigBtn kind="violet" onClick={prevAction} disabled={step === 0} className="px-3">
+                                                    <ChevronLeft size={20} />
+                                                    <span className="hidden min-[460px]:inline">Anterior</span>
+                                                </BigBtn>
+                                                <div className="shrink-0 min-w-[3.2rem] rounded-2xl bg-[#7c3aed] text-white font-black flex items-center justify-center text-sm px-1.5">
+                                                    {step + 1}/{mode.steps.length}
+                                                </div>
+                                                <BigBtn kind={step === lastStep ? 'ok' : 'hot'} onClick={() => { setAutoSequence(false); nextAction(); }} className="flex-1 min-w-0">
+                                                    <span className="truncate">
+                                                        {step < lastStep
+                                                            ? '¡Siguiente paso!'
+                                                            : modeIdx < MODES.length - 1
+                                                                ? `¡Ir a ${MODES[modeIdx + 1].tab}!`
+                                                                : '¡Finalizar!'}
+                                                    </span>
+                                                    <ChevronRight size={20} />
+                                                </BigBtn>
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-1.5">
+                                                <BigBtn kind="lime" small onClick={() => { setAutoSequence(false); goToStep(lastStep); }} disabled={step === lastStep}>
+                                                    👁️ Ver todo
+                                                </BigBtn>
+                                                <BigBtn kind="light" small onClick={resetExercise}>
+                                                    ↺ Reiniciar
+                                                </BigBtn>
+                                            </div>
+                                        </aside>
+                                    </div>
+                                </div>
+                            </main>
+
+                            <footer className="hide-short text-center text-xs font-bold text-white/45 flex items-center justify-center gap-1.5">
+                                <Rocket size={12} /> TuProfe20 Lab · Flechas ← → para navegar · Esc vuelve a «Usar»
+                            </footer>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
